@@ -4,9 +4,9 @@
 
 ![松灯湾 · 暮色归家小院概念效果图](assets/bay.webp)
 
-**[下载完整静态网站](https://github.com/puyanguvic/Don-t-Starve-Newhome-Design/archive/refs/heads/main.zip)**　·　[网站入口文件](index.html)　·　[带标注的全景图](images/松灯湾_家园全景.png)
+**[在线浏览松灯湾](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/)**　·　**[下载完整静态网站](https://github.com/puyanguvic/Don-t-Starve-Newhome-Design/archive/refs/heads/main.zip)**　·　[网站入口文件](index.html)　·　[带标注的全景图](images/松灯湾_家园全景.png)
 
-下载并解压整个目录，用浏览器打开根目录的 `index.html`。所有图纸都随网站提供，离线也可以看图、勾选施工任务和计算备料。页面进度保存在当前浏览器中，换设备或更换网址时不会自动同步。
+点击[全景地图](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#map)、[分期施工](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#build)或[材料预算](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#budget)可直接进入对应页面。离线使用时，下载并解压整个目录，用浏览器打开根目录的 `index.html`。所有图纸都随网站提供，离线也可以看图、勾选施工任务和计算备料。页面进度保存在当前浏览器中，换设备或更换网址时不会自动同步。
 
 ## 从全景到开工
 
@@ -64,7 +64,7 @@
 - `app.js` 处理地图联动、进度、用料汇总及 CSV 导出。
 - `assets/` 存放地图底图、分区图和效果图，`images/`、`guide/` 保留原版图纸与手册。
 
-如需使用 GitHub Pages，在仓库的 **Settings → Pages** 中选择 **Deploy from a branch**，指定 **main** 分支及 **/ (root)** 目录，保存即可。页面使用相对路径，支持仓库子目录部署。
+[GitHub Pages 站点](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/)使用仓库根目录的 `index.html` 作为入口。图片、脚本和图纸均使用相对路径。
 
 ## 资料参考
 
