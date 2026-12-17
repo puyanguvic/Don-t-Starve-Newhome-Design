@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183f36">
+<title>松灯湾 · 饥困荒野家园设计与施工</title>
+<meta name="description" content="从四星小院到林间聚落。查看松灯湾全景地图、六区设计图和四幅效果图，勾选施工任务、估算工时和材料缺口。">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css">
+<link rel="preload" as="image" href="assets/bay.webp">
+<script src="bom.js" defer></script><script src="plans.js" defer></script><script src="app.js" defer></script>
+</head>
+<body>
+<a href="#main" class="skip">跳至方案</a>
+<header id="header"><div class="wrap header-row">
+<a class="brand" href="#overview"><img alt="" src="assets/mark.svg"><strong>松灯湾</strong></a>
+<nav id="navigation" aria-label="主要导航">
+<a class="active" href="#overview">方案概览</a><a href="#map">全景地图</a><a href="#design">分区设计</a><a href="#build">施工计划</a><a href="#budget">材料预算</a><a href="#gallery">效果图</a>
+</nav>
+<div class="header-actions"><a class="action small dark" href="guide/松灯湾_家园设计与施工.pdf" download><i data-icon="download"></i>下载图册</a><button class="plain burger" aria-expanded="false" aria-controls="navigation" aria-label="导航菜单"><i data-icon="menu"></i></button></div>
+</div></header>
+<main id="main">
+<section class="hero" id="overview" aria-label="松灯湾方案概览">
+<img class="cover" id="cover" src="assets/bay.webp" alt="松林和水湾间的家园之门与亮灯小院，黄昏概念效果图" fetchpriority="high">
+<div class="wrap hero-in">
+<div class="hero-text">
+<div class="eyebrow"><span></span>饥困荒野 · 家园设计与施工</div>
+<h1>松灯湾</h1>
+<p>从四星小院，到灯火沿岸的林间聚落。</p>
+<div class="hero-cta"><a class="action gold" href="#map"><i data-icon="map"></i>探索全景地图</a><a class="action outline" href="#build"><i data-icon="checklist"></i>查看施工计划</a></div>
+</div>
+<div class="slider"><button id="viewScene" title="放大效果图"><i data-icon="image"></i><span id="sceneLabel">暮色 · 归家小院</span></button><span class="counter" id="slideNum">01 / 04</span><button id="prev" aria-label="上一幅效果图"><i data-icon="left"></i></button><button id="next" aria-label="下一幅效果图"><i data-icon="right"></i></button></div>
+</div></section>
+<noscript>开启 JavaScript 后可操作地图和预算。你也可以下载本页顶部的 PDF 图册。</noscript>
+<section id="map" class="wrap section">
+<div class="section-head"><div><div class="kicker">Master plan</div><h2>全景地图</h2></div>
+<div class="segmented" id="layers"><button data-layer="zone" aria-pressed="true"><i data-icon="layers"></i>功能分区</button><button data-layer="route"><i data-icon="route"></i>通行路线</button><button data-layer="star"><i data-icon="star"></i>开地星级</button></div></div>
+<div class="plan-grid">
+<div class="map-section">
+<div class="map-shell">
+<div class="map-viewport" id="viewport" tabindex="0" aria-label="家园地图。可放大后拖动地图，或在右侧选择分区。">
+<div class="world" id="world">
+<img src="assets/grounds.webp" alt="松灯湾家园总平面，中央为归家小院，西侧为田园，东边接驿站和工坊，南方经桥通温泉。" draggable="false">
+<svg viewBox="0 0 1800 1280" class="route-layer" aria-hidden="true" id="routes"></svg>
+<div id="markers"></div></div></div>
+<span class="map-help">放大后可拖动</span>
+<div class="ctrl"><button id="plus" aria-label="放大地图"><i data-icon="plus"></i></button><button id="minus" aria-label="缩小地图"><i data-icon="minus"></i></button><button id="origin" aria-label="地图复位"><i data-icon="center"></i></button></div>
+<button class="expand" data-zoom="atlas" aria-label="放大完整标注图"><i data-icon="expand"></i></button>
+</div>
+<div class="map-note" id="mapNote"></div>
+</div>
+<aside class="zones"><div class="zone-head"><h3>分区索引</h3><span>6 个分区</span></div><div id="zoneList"></div></aside>
+</div>
+</section>
+<section class="tint" id="design"><div class="wrap section">
+<div class="section-head"><div><div class="kicker">Design details</div><h2>分区设计</h2></div>
+<a class="link" href="images/松灯湾_四星施工图.png" download><i data-icon="download"></i>四星施工图</a></div>
+<div class="zone-tabs" id="zoneTabs" aria-label="选择分区"></div>
+<div class="detail-grid">
+<button class="illustration" data-zoom="zone"><img id="detailImg" alt="" loading="lazy"><span class="expand"><i data-icon="expand"></i></span></button>
+<div id="detailText"></div>
+</div>
+<div class="drawing-links"><button data-zoom="yard"><i data-icon="grid"></i>8 × 8 摆位详图</button><button data-zoom="farm"><i data-icon="sprout"></i>种植与生产详图</button><button data-zoom="lighting"><i data-icon="lamp"></i>门庭与灯景详图</button></div>
+</div></section>
+<section id="build" class="wrap section">
+<div class="section-head"><div><div class="kicker">Construction</div><h2>分期施工计划</h2></div>
+<div class="builders"><span id="progressText" aria-live="polite"></span><progress value="0" max="24" id="done"></progress></div></div>
+<div class="build-grid">
+<div id="phases" aria-label="选择施工阶段"></div>
+<article class="steps">
+<div class="row"><span id="stage"></span><button id="checkAll" class="link"></button></div>
+<h3 id="phaseTitle"></h3><p id="phaseDesc"></p><div id="todos"></div><div class="row results"><p id="result"></p><button class="link" id="goRoute"><i data-icon="route"></i>看本期路线</button></div>
+</article></div>
+<div class="timebar"><div><small>全案净工时</small><b id="totalTime"></b></div><div><small>剩余净工时</small><b id="timeLeft"></b></div><div><small>预计还需</small><b id="sessions"></b></div><label>每次可玩 <input type="number" id="minutes" min="5" max="600" step="5" value="30"> 分钟</label></div>
+<p class="hint" id="saveHint">工时按单人已备好材料估算。可直接调整每项分钟数，不计采集、等待和升星时间。进度保存在本浏览器。</p>
+</section>
+<section class="tint" id="budget"><div class="wrap section">
+<div class="section-head"><div><div class="kicker">Bill of materials</div><h2>材料预算</h2></div><button class="action dark" id="csv"><i data-icon="download"></i>导出用料清单</button></div>
+<div class="preset" id="presets"><span>快速选取</span><button data-batch="0">四星起步</button><button data-batch="1">开田养鸟</button><button data-batch="2">仅算升级</button><button data-batch="3">全案参考</button></div>
+<div class="budget-grid">
+<div class="setup">
+<h3>升级与新建设施</h3>
+<div class="level-grid"><b></b><small>当前</small><small>目标</small><span>家园星级</span><select id="home" aria-label="家园现有星级"></select><select id="homeTo" aria-label="家园目标星级"></select><span>仓库等级</span><select id="store" aria-label="仓库当前等级"></select><select id="storeTo" aria-label="仓库目标等级"></select></div>
+<p id="gates"></p>
+<details open><summary>待建设施 <span id="gearCount"></span></summary><div id="gear"></div></details>
+<details><summary>自定义用料与版本差异</summary><p class="hint">用「材料名 数量」逐行添加路面、灯具、围栏或其他用料，同名材料会合并。</p>
+<textarea id="misc" rows="4" aria-label="额外材料" placeholder="浅色地皮 12&#10;灯具 2"></textarea><p id="miscError" role="status"></p>
+<label>仓库升 11 级的浣猫尾巴 <select id="tails"><option value="3">3 条</option><option value="5">5 条</option></select></label><label>晾肉架用料 <select id="rack"><option>木头</option><option>木炭</option></select></label></details>
+</div>
+<div class="quantities">
+<div class="matcounts" aria-live="polite" id="matcounts"></div>
+<div class="row filters"><label><input type="checkbox" id="shortOnly"> 只看缺料</label><input type="search" id="search" aria-label="筛选材料" placeholder="查找材料"></div>
+<div class="scrolltable"><table><thead><tr><th>材料</th><th>需用</th><th>已有</th><th>还缺</th></tr></thead><tbody id="materials"></tbody></table></div>
+<p class="hint">按直接交付成品计数。已使用的库存请同步扣减，摆件和铺路按实际数量另填。配方与升级门槛以游戏面板为准。</p>
+</div>
+</div>
+<details class="refs"><summary>计算范围、资料来源与版本说明</summary><div id="limits"></div><div id="sources"></div></details>
+</div></section>
+<section id="gallery" class="wrap section"><div class="section-head"><div><div class="kicker">Visual studies</div><h2>景观效果图</h2></div><span class="hint">AI 概念插画 · 实际位置以施工图为准</span></div><div id="paintings"></div></section>
+<section id="downloads"><div class="wrap section">
+<div><div class="kicker">Project files</div><h2>设计资料</h2></div>
+<div class="downloads">
+<a href="guide/松灯湾_家园设计与施工.pdf" download><i data-icon="book"></i>五页设计图册 <small>PDF</small></a>
+<a href="images/松灯湾_家园全景.png" download><i data-icon="image"></i>家园全景图 <small>PNG</small></a>
+<a href="images/松灯湾_四星施工图.png" download><i data-icon="grid"></i>四星施工图 <small>PNG</small></a>
+<a href="guide/松灯湾_分期施工手册.html" download><i data-icon="checklist"></i>离线施工手册 <small>HTML</small></a>
+</div>
+<footer><span>松灯湾 · 饥困荒野玩家设计方案</span><a href="https://github.com/puyanguvic/Don-t-Starve-Newhome-Design" rel="noopener" target="_blank">GitHub 仓库</a></footer>
+</div></section>
+</main>
+<dialog id="viewer"><div class="viewer-head"><b id="imageTitle"></b><div><button class="plain" id="shrink" aria-label="缩小图片"><i data-icon="minus"></i></button><button class="plain" id="enlarge" aria-label="放大图片"><i data-icon="plus"></i></button><a id="imageDownload" class="plain" download aria-label="下载当前图片"><i data-icon="download"></i></a><button class="plain" id="dismiss" aria-label="关闭"><i data-icon="close"></i></button></div></div><div id="canvas"><img id="picture" alt=""></div></dialog>
+</body></html>
