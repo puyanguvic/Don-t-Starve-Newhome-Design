@@ -17,7 +17,7 @@ const offset=(m,gate)=>{
  const x=m.x-gate.x,y=m.y-gate.y;
  return (!x&&!y)?'量距原点':[x?(x<0?'左':'右')+Math.abs(x)+' 格':'',y?(y<0?'上':'下')+Math.abs(y)+' 格':''].filter(Boolean).join('，');
 };
-const measure=m=>m.kind?m.mw+' × '+m.mh+' · '+(m.kind===1?'个人实测':'截图估测'):'待核实';
+const measure=m=>m.key==='empty'?'无需底座':m.kind?m.mw+' × '+m.mh+' · '+(m.kind===1?'个人实测':'截图估测'):'待核实';
 function validate(m,list){
  const {x,y,w,h,mw,mh}=m;
  if(![x,y,w,h].every(Number.isInteger)||x<0||y<0||w<1||h<1||x+w>W||y+h>H)return '请检查尺寸，预留范围需要在图框以内。';
@@ -64,6 +64,12 @@ function symbol(m,small,exporting){
  const inner=m.kind?rect((w-m.mw*unit)/2,(h-m.mh*unit)/2,m.mw*unit,m.mh*unit,'#2287751b','stroke="#126e67" stroke-width="3" stroke-dasharray="9 4"'):'';
  const name=m.name.replace('烹饪锅 ','锅').replace('幸存者','').replace('蠕虫巴士站','巴士站');
  const x=(m.x-region().x)*unit,y=(m.y-region().y)*unit;
+ if(m.key==='empty'){
+   const frame=rect(6,6,w-12,h-12,chosen?'#fff2cb':'none','pointer-events="all" rx="9" stroke="'+(chosen?stroke:'#587b5a')+'" stroke-width="'+(chosen?6:3)+'" stroke-dasharray="10 7"');
+   const ink=chosen?'#913a10':'#395f43';
+   const text=small?label(w/2,h/2+10,'留空',30,ink,700):label(w/2,h/2-7,range(m,regions[m.z]),m.w*m.h>1?15:19,ink)+label(w/2,h/2+23,'留空',22,ink,700);
+   return '<g transform="translate('+x+' '+y+')" data-piece="'+m.id+'" class="g-piece" role="button" aria-label="'+range(m)+' 留空，可选普通木箱"><title>'+range(m)+' · 留空，可选普通木箱</title>'+frame+text+'</g>';
+ }
  const box=rect(3,3,w-6,h-6,shade,'rx="9" stroke="'+stroke+'" stroke-width="'+(chosen?6:2.5)+'"');
  let icons='';
  if(['grass','twig','berry','flower','fence'].includes(m.key)&&m.w>1){
@@ -207,7 +213,7 @@ $('print').onclick=()=>{
 };
 $('csv').onclick=()=>{
  const rows=[['分区','编号','名称','全图起止','区内起止','距家园之门左上','预留宽(地皮)','预留深(地皮)','预留面积(地皮)','底座宽(地皮)','底座深(地皮)','底座依据','施工要点']];
- for(const m of visible())rows.push([regions[m.z].name,m.id,m.name,range(m),range(m,regions[m.z]),offset(m,list[0]),m.w,m.h,m.w*m.h,m.mw??'',m.mh??'',['待核实','个人实测','截图估测'][m.kind],m.tip]);
+ for(const m of visible())rows.push([regions[m.z].name,m.id,m.name,range(m),range(m,regions[m.z]),offset(m,list[0]),m.w,m.h,m.w*m.h,m.key==='empty'?'':m.mw??'',m.key==='empty'?'':m.mh??'',m.key==='empty'?'无需底座':['待核实','个人实测','截图估测'][m.kind],m.tip]);
  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
  download(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),region().name+'_坐标清单.csv')
 };
@@ -249,6 +255,7 @@ function details(){
   ['规划预留',m.w+' × '+m.h+' 格 · 共 '+m.w*m.h+' 格'],
   ['底座尺寸',measure(m)],['从门左上量',offset(m,list[0])]
  ];
+ for(const action of ['measure','edit'])$(action).hidden=m.key==='empty';
  $('focus').innerHTML='<div class="g-heading"><span>'+m.id+'</span><h3>'+m.name+'</h3></div><dl>'+desc.map(d=>'<div><dt>'+d[0]+'</dt><dd>'+d[1]+'</dd></div>').join('')+'</dl><p>'+m.tip+'</p>';
  for(const t of $('rows').querySelectorAll('tr'))t.classList.toggle('g-sel',t.dataset.id===m.id);
  $('notice').textContent='';
@@ -276,8 +283,16 @@ function select(id,move=true){
  if(scope!==-1&&m.z!==scope){show(m.z,id);return}
  selected=m;details();draw();if(move)center()
 }
+function openGrid(i,id){
+ const legacy=document.getElementById('legacy');
+ if(legacy)legacy.open=true;
+ show(i,id);
+ const target=legacy||$('work');
+ target.scrollIntoView({block:'start'});
+ historyHash(target.id);
+}
 $('gate').onclick=()=>{
- course=1;zoom=1;show(0,list[0].id);$('work').scrollIntoView({block:'start'});
+ course=1;zoom=1;openGrid(0,list[0].id);
 };
 $('paving').onclick=e=>{
  const b=e.target.closest('button[data-course]');
@@ -311,7 +326,7 @@ $('proof').innerHTML='<figure class="g-evidence"><figcaption>门前横向铺地 
  '<p><b>再量底座。</b> 先铺一段卵石地板，打开游戏设置中的「建造范围及辅助线预览」。看摆放框与接缝的位置，量出宽、深并在「调整摆位」中选择个人实测。也可点「截图量格」，圈定已知铺地区域的四角，再取底座两角。截图仅在本机处理。青色虚框按底座尺寸居中绘制。</p>'+
  '<p><b>区分三种线。</b> 大格用作铺地预留。菱形纹理不代表地皮数量。<a href="https://img2-tc.tapimg.com/moment/etag/FmsNIv931Eu3-kmE1ZzvP6aeyfnH_20261205161251.png" target="_blank" rel="noopener">厨房实拍</a>可见六锅分两排，无法据外观确定单锅碰撞范围。细线把边长四等分，方便读小数，参照<a href="https://www.huya.com/video/play/1134629568.html" target="_blank" rel="noopener">树苗摆放实录约 00:20</a>。实际吸附步长和碰撞范围仍需游戏试放。农田九点代表<a href="https://www.taptap.cn/moment/873619894082470192" target="_blank" rel="noopener">种植坑</a>，<a href="https://bbs.4399.cn/thread-view-tid-44067266" target="_blank" rel="noopener">开发者访谈</a>将耕地和建造网格分开列出。</p>'+
  '<p><b>边界与面积。</b> 36 × 29 是总图画布，小院用 8 × 9 图框，原八排整体顺延一排。北侧草带在中轴附近约一排深，斜线为待核范围。岸边整排不计入可施工面积。全岛边界和逐建筑碰撞框缺少完整实测。<a href="https://www.bilibili.com/video/BV1ZbCAzwEaQ/?t=159" target="_blank" rel="noopener">九星桥南实录约 02:39</a>中段横向约 9 个白格，只供该排参考。四、十五星新增地块待定位，八、十星方向为推定。岸线、水体和连接路按设计简化。木桥沿用原方案，从广场向左接入，若实机桥口在温泉上方则以实际入口为准。通道只表示留空，不计入铺地材料。</p>';
-function jumpToGrid(){show(zone);document.getElementById('grid').scrollIntoView({block:'start'});historyHash('grid')}
+function jumpToGrid(){openGrid(zone)}
 function historyHash(key){try{window.history.replaceState(null,'','#'+key)}catch{}}
 document.getElementById('goGrid').onclick=jumpToGrid;
 $('from-detail').onclick=jumpToGrid;
@@ -346,5 +361,7 @@ $('undo').onclick=()=>{
  Object.assign(list.find(m=>m.id===prev.id),prev);save();show(scope===-1?scope:prev.z,prev.id);$('notice').textContent='已撤销上次调整。';
 };
 const page=new URLSearchParams(location.search).get('plan');
-show(page==='all'?-1:/^[1-6]$/.test(page||'')?Number(page)-1:0);
+const preset=page==='all'?-1:/^[1-6]$/.test(page||'')?Number(page)-1:null;
+if(preset!==null||['#legacy','#g-work'].includes(location.hash))openGrid(preset??0);
+else show(0);
 })();

@@ -7,9 +7,11 @@
 <meta name="description" content="从四星小院到林间聚落。查看松灯湾全景地图、六区设计图和四幅效果图，勾选施工任务、估算工时和材料缺口。">
 <link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/grid.css?v=5f3f2c61">
 <link rel="preload" as="image" href="assets/bay.webp">
-<script src="bom.js" defer></script><script src="plans.js?v=137bc78b" defer></script><script src="app.js?v=1c82abad" defer></script>
-<script src="assets/grid-icons.js" defer></script><script src="assets/grid-data.js?v=e6bf0126" defer></script>
-<script src="assets/grid-ruler.js" defer></script><script src="assets/grid.js?v=07377804" defer></script>
+<script src="bom.js" defer></script><script src="plans.js?v=1beaf9e4" defer></script><script src="app.js?v=e5f26e79" defer></script>
+<script src="assets/grid-icons.js" defer></script><script src="assets/grid-data.js?v=81e465f6" defer></script>
+<script src="assets/grid-ruler.js" defer></script><script src="assets/grid.js?v=23feac8a" defer></script>
+<link rel="stylesheet" href="assets/studio.css?v=cbcd0205">
+<script src="assets/studio-icons.js?v=addf9f2e" defer></script><script src="assets/studio-model.js?v=8f0eed52" defer></script><script src="assets/studio-draw.js?v=591c5400" defer></script><script src="assets/studio.js?v=a456087e" defer></script>
 </head>
 <body>
 <a href="#main" class="skip">跳至方案</a>
@@ -18,7 +20,7 @@
 <nav id="navigation" aria-label="主要导航">
 <a class="active" href="#overview">方案概览</a><a href="#map">全景地图</a><a href="#grid">网格施工图</a><a href="#design">分区设计</a><a href="#build">施工计划</a><a href="#budget">材料预算</a><a href="#gallery">效果图</a>
 </nav>
-<div class="header-actions"><a class="action small dark" href="guide/松灯湾_家园设计与施工.pdf?v=b9f4c41f" download><i data-icon="download"></i>下载图册</a><button class="plain burger" aria-expanded="false" aria-controls="navigation" aria-label="导航菜单"><i data-icon="menu"></i></button></div>
+<div class="header-actions"><a class="action small dark" href="guide/松灯湾_家园设计与施工.pdf?v=1fec95e7" download><i data-icon="download"></i>下载图册</a><button class="plain burger" aria-expanded="false" aria-controls="navigation" aria-label="导航菜单"><i data-icon="menu"></i></button></div>
 </div></header>
 <main id="main">
 <section class="hero" id="overview" aria-label="松灯湾方案概览">
@@ -41,7 +43,7 @@
 <div class="map-shell">
 <div class="map-viewport" id="viewport" tabindex="0" aria-label="家园地图。可放大后拖动地图，或在右侧选择分区。">
 <div class="world" id="world">
-<img src="assets/grounds.webp" alt="松灯湾家园总平面，中央为归家小院，西侧为田园，东边接驿站和工坊，南方经桥通温泉。" draggable="false">
+<img src="assets/grounds.webp?v=625a228c" alt="松灯湾家园总平面，中央为归家小院，西侧为田园，东边接驿站和工坊，南方经桥通温泉。" draggable="false">
 <svg viewBox="0 0 1800 1280" class="route-layer" aria-hidden="true" id="routes"></svg>
 <div id="markers"></div></div></div>
 <span class="map-help">放大后可拖动</span>
@@ -54,7 +56,69 @@
 </div>
 </section>
 <section class="wrap section" id="grid" aria-labelledby="grid-title">
-<div class="section-head"><div><div class="kicker">Construction grid</div><h2 id="grid-title">网格施工图</h2></div>
+<div class="studio" id="studio">
+ <div class="section-head"><div><div class="kicker">Placement studio &nbsp; / &nbsp; 01</div><h2 id="grid-title">网格施工图</h2></div>
+  <div class="s-commands"><button id="s-csv">导出清单</button><button class="strong" id="s-png">下载精排图 ↓</button></div>
+ </div>
+ <div id="s-zones" class="s-tabs" aria-label="选择分区"></div>
+ <div id="s-plans" class="s-tabs" aria-label="小院方案"></div>
+ <div class="s-intro"><span id="s-brief"></span><span id="s-stat"></span></div>
+ <div class="s-desk">
+  <div class="s-tools">
+   <div class="s-bar"><strong>添加设施</strong><span id="s-amount"></span></div>
+   <div id="s-groups" class="s-tabs"></div>
+   <div id="s-shelf"></div>
+   <p>点图标添加，拖动摆位。下方数字为试排宽 × 深，单位是小格。</p>
+   <div class="s-line"></div>
+   <div class="s-bar"><strong>铺地</strong><button id="s-hand" aria-pressed="true">移物</button></div>
+   <div id="s-palette"></div><p id="s-brushTip">选择地面样式，再点图上的大格。地板和设施分层保存。</p>
+  </div>
+  <div class="s-main">
+   <div class="s-toolbar">
+    <div><label><input type="checkbox" checked id="s-grid">细格</label><label><input type="checkbox" checked id="s-labels">名称</label><label id="s-lanesLabel"><input type="checkbox" checked id="s-lanes">留路</label></div>
+    <div class="s-zoom"><button aria-label="缩小精排图" id="s-out">−</button><button id="s-fit" title="恢复原始大小">100%</button><button aria-label="放大精排图" id="s-in">＋</button></div>
+   </div>
+   <div class="s-filter"><b>施工顺序</b><div id="s-levels" class="s-tabs" aria-label="按施工阶段显示"></div></div>
+   <div id="s-pan" tabindex="0" aria-label="小院摆放图。点选物品后可用方向键移动，放大后滑动查看。"><div id="s-board"></div></div>
+   <div class="s-key"><span>橙框 · 选中</span><span>黄色 · 操作面</span><span>上左 · 区内</span><span>下右 · 全图</span></div>
+   <div class="s-state"><div id="s-feedback" role="status"></div><div class="s-commands"><button id="s-undo">撤销</button><button id="s-reset">恢复本案</button></div></div>
+  </div>
+  <div class="s-editor">
+   <div class="s-bar"><strong>摆放详情</strong><button id="s-lock"></button></div>
+   <select id="s-choose" aria-label="选择摆放物品"></select>
+   <div id="s-inside">
+    <div id="s-facts"></div>
+    <div class="s-size"><label>宽 · 小格<input id="s-w" type="number" min="0.01" step="any"></label><span>×</span><label>深 · 小格<input id="s-h" type="number" min="0.01" step="any"></label><button class="strong" id="s-apply">应用</button></div>
+    <div class="s-commands s-two"><button id="s-ruler">截图量格</button><button id="s-rotate">旋转 90°</button></div>
+    <div class="s-nudge" aria-label="微调位置"><span>移一小格</span><button data-step="-1,0" aria-label="左移">←</button><button data-step="0,-1" aria-label="上移">↑</button><button data-step="0,1" aria-label="下移">↓</button><button data-step="1,0" aria-label="右移">→</button></div>
+    <div class="s-line"></div>
+    <label class="s-meta">施工<select id="s-stage" aria-label="施工顺序"></select></label>
+    <label class="s-meta">用途<input id="s-note" maxlength="20" placeholder="例如，存木石"></label>
+    <div class="s-commands s-two"><button id="s-copy">再放一件</button><button id="s-remove">移除</button></div>
+    <p id="s-advice"></p>
+   </div>
+  </div>
+ </div>
+ <div class="s-call" id="s-chest"><div><b>电话旁的 H5 可以留空</b><span>旧图的“补给箱”指装火把、工具的普通木箱。已有箱子够用就省下这格，家园仓库另算。</span></div><button id="s-extra">在 H5 加木箱</button></div>
+ <div class="s-notes"><b>1 大格 = 8 × 8 小格</b>　小格只用来画图和对齐。框线表示试摆范围，有操作面的设施用黄色向外留 2 小格。实际占地、间距、可移动性和解锁条件以游戏预览为准。<span id="s-save"></span></div>
+ <details id="s-moves"><summary>从原有设施开始搬 <span id="s-change"></span></summary>
+  <div id="s-moveHelp"></div>
+  <div class="s-scroll"><table><thead><tr><th>查看目标</th><th>原有设施</th><th>目标位置</th><th>起格内右移 / 下移</th><th>施工要点</th></tr></thead><tbody id="s-moveRows"></tbody></table></div>
+ </details>
+ <details id="s-list"><summary>分步施工与材料 <span id="s-tally"></span></summary>
+  <div id="s-summary"></div>
+  <div class="s-scroll"><table><thead><tr><th>设施与用途</th><th>阶段</th><th>区内</th><th>全图</th><th>右移 / 下移</th><th>宽 × 深 · 小格</th><th>宽 × 深 · 大格</th><th>依据</th></tr></thead><tbody id="s-rows"></tbody></table></div>
+ </details>
+ <details id="s-learn"><summary>如何从照片校准尺寸与位置</summary>
+  <div><p>先对齐家园之门和中轴。用地面白色格线计数，避开地板上的蓝白菱形花纹。第 1 排留给岸边草带，第 2–3 排是中轴上方的四宫格，第 4、7 排保留横路。</p>
+  <p>按同一高度的格线估算，门左箱沿约宽 0.33 格，石柱脚约 0.35 格，锅脚间距约 0.42 格，帐篷下沿约 0.9 格。透视、遮挡和图案外沿都会影响读数，这些宽度只能帮助比较大小。</p>
+  <p>选一件设施，点「截图量格」，标出已知铺地区域四角，再框游戏里的摆放底座。截图留在本机。量出的宽深会换算成小格，应用后可继续微调。想保留锚点时点「锁定」。</p>
+  <p>切换施工顺序可以淡化后续设施。下载精排图只画当前阶段及之前的设施，导出清单包含全案。“已有”只用于试算。先把自己有的设施改成已有，再看分步清单。图上动作不会修改游戏。精排图与原来的整格预留图分开保存，导出时以正在查看的方案为准。</p></div>
+ </details>
+</div>
+
+<details id="legacy"><summary>查看全岛总图、整格预留与中轴校对</summary>
+<div class="section-head"><div><div class="kicker">Construction grid</div><h2>整格预留图</h2></div>
 <div class="g-actions"><a class="action outline-green" href="#paving"><i data-icon="grid"></i>门庭铺地</a><button class="action outline-green" id="g-csv"><i data-icon="download"></i>坐标清单</button><button class="action dark" id="g-print"><i data-icon="image"></i>下载图纸</button></div></div>
 <div id="g-tabs" aria-label="施工图范围"></div>
 <div id="g-work" class="g-work">
@@ -80,13 +144,14 @@
 <details id="g-register" open><summary>建筑定位表 <span id="g-reg-label"></span></summary>
 <div class="g-scroller"><table><thead><tr><th>编号 · 名称</th><th>全图坐标</th><th>区内坐标</th><th>预留宽 × 深</th><th>预留面积</th><th>底座宽 × 深</th><th>施工要点</th></tr></thead><tbody id="g-rows"></tbody></table></div></details>
 <div class="g-bottom"><span id="g-save">摆位和量格结果仅保存在当前浏览器。</span><button id="g-undo" disabled>撤销上次调整</button><button id="g-build" class="link">本区施工任务</button></div>
+</details>
 </section>
 <section id="paving" class="wrap" aria-labelledby="pave-title">
  <div class="section-head"><div><div class="kicker">归家小院　/　四星</div><h2 id="pave-title">门庭铺地对缝图</h2></div>
- <a class="link" href="assets/gate-course.png?v=310ffa2e" download="松灯湾_门庭铺地对缝图.png"><i data-icon="download"></i>下载高清详图</a></div>
+ <a class="link" href="assets/gate-course.png?v=52ffe974" download="松灯湾_门庭铺地对缝图.png"><i data-icon="download"></i>下载高清详图</a></div>
  <div class="pave-layout">
   <button class="pave-map" data-zoom="paving" aria-label="放大门庭铺地对缝图">
-   <img loading="lazy" src="assets/gate-course.png?v=310ffa2e" width="2520" height="2130" alt="北侧第 1 排为草带，第 2–3 排为蓝白四宫格，第 4 排保留横路，第 5–6 排是家园之门。">
+   <img loading="lazy" src="assets/gate-course.png?v=52ffe974" width="2520" height="2130" alt="北侧第 1 排为草带，第 2–3 排为蓝白四宫格，第 4 排保留横路，第 5–6 排是家园之门。">
    <span class="expand"><i data-icon="expand"></i></span>
   </button>
   <div class="pave-copy">
@@ -105,7 +170,7 @@
 </section>
 <section class="tint" id="design"><div class="wrap section">
 <div class="section-head"><div><div class="kicker">Design details</div><h2>分区设计</h2></div>
-<a class="link" href="images/松灯湾_四星施工图.png?v=a8d4bfd9" download><i data-icon="download"></i>四星施工图</a></div>
+<a class="link" href="images/松灯湾_四星施工图.png?v=fd0dcd17" download><i data-icon="download"></i>四星施工图</a></div>
 <div class="zone-tabs" id="zoneTabs" aria-label="选择分区"></div>
 <div class="detail-grid">
 <button class="illustration" data-zoom="zone"><img id="detailImg" alt="" loading="lazy"><span class="expand"><i data-icon="expand"></i></span></button>
@@ -151,13 +216,14 @@
 <section id="downloads"><div class="wrap section">
 <div><div class="kicker">Project files</div><h2>设计资料</h2></div>
 <div class="downloads">
-<a href="assets/grid-overview.png?v=b36a277a" download><i data-icon="grid"></i>全景网格底图 <small>PNG</small></a>
-<a href="assets/gate-course.png?v=310ffa2e" download="松灯湾_门庭铺地对缝图.png"><i data-icon="grid"></i>门庭铺地详图 <small>PNG</small></a>
-<a href="assets/grid-yard.png?v=97a67446" download><i data-icon="house"></i>小院网格底图 <small>PNG</small></a>
-<a href="guide/松灯湾_家园设计与施工.pdf?v=b9f4c41f" download><i data-icon="book"></i>五页设计图册 <small>PDF</small></a>
-<a href="images/松灯湾_家园全景.png" download><i data-icon="image"></i>家园全景图 <small>PNG</small></a>
-<a href="images/松灯湾_四星施工图.png?v=a8d4bfd9" download><i data-icon="grid"></i>四星施工图 <small>PNG</small></a>
-<a href="guide/松灯湾_分期施工手册.html?v=8cca04ac" download><i data-icon="checklist"></i>离线施工手册 <small>HTML</small></a>
+<a href="assets/studio-yard.png?v=0bbb697e" download="松灯湾_四星精排图.png"><i data-icon="grid"></i>四星小院精排图 <small>PNG</small></a>
+<a href="assets/grid-overview.png?v=49b299b9" download><i data-icon="grid"></i>全景网格底图 <small>PNG</small></a>
+<a href="assets/gate-course.png?v=52ffe974" download="松灯湾_门庭铺地对缝图.png"><i data-icon="grid"></i>门庭铺地详图 <small>PNG</small></a>
+<a href="assets/grid-yard.png?v=312b0085" download><i data-icon="house"></i>小院网格底图 <small>PNG</small></a>
+<a href="guide/松灯湾_家园设计与施工.pdf?v=1fec95e7" download><i data-icon="book"></i>五页设计图册 <small>PDF</small></a>
+<a href="images/松灯湾_家园全景.png?v=a58bd9f6" download><i data-icon="image"></i>家园全景图 <small>PNG</small></a>
+<a href="images/松灯湾_四星施工图.png?v=fd0dcd17" download><i data-icon="grid"></i>四星施工图 <small>PNG</small></a>
+<a href="guide/松灯湾_分期施工手册.html?v=77f06f11" download><i data-icon="checklist"></i>离线施工手册 <small>HTML</small></a>
 </div>
 <footer><span>松灯湾 · 饥困荒野玩家设计方案</span><a href="https://github.com/puyanguvic/Don-t-Starve-Newhome-Design" rel="noopener" target="_blank">GitHub 仓库</a></footer>
 </div></section>
