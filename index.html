@@ -5,16 +5,18 @@
 <meta name="theme-color" content="#183f36">
 <title>松灯湾 · 饥困荒野家园设计与施工</title>
 <meta name="description" content="从四星小院到林间聚落。查看松灯湾全景地图、六区设计图和四幅效果图，勾选施工任务、估算工时和材料缺口。">
-<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css">
+<link rel="icon" href="assets/mark.svg"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="assets/grid.css">
 <link rel="preload" as="image" href="assets/bay.webp">
 <script src="bom.js" defer></script><script src="plans.js" defer></script><script src="app.js" defer></script>
+<script src="assets/grid-icons.js" defer></script><script src="assets/grid-data.js" defer></script>
+<script src="assets/grid-ruler.js" defer></script><script src="assets/grid.js" defer></script>
 </head>
 <body>
 <a href="#main" class="skip">跳至方案</a>
 <header id="header"><div class="wrap header-row">
 <a class="brand" href="#overview"><img alt="" src="assets/mark.svg"><strong>松灯湾</strong></a>
 <nav id="navigation" aria-label="主要导航">
-<a class="active" href="#overview">方案概览</a><a href="#map">全景地图</a><a href="#design">分区设计</a><a href="#build">施工计划</a><a href="#budget">材料预算</a><a href="#gallery">效果图</a>
+<a class="active" href="#overview">方案概览</a><a href="#map">全景地图</a><a href="#grid">网格施工图</a><a href="#design">分区设计</a><a href="#build">施工计划</a><a href="#budget">材料预算</a><a href="#gallery">效果图</a>
 </nav>
 <div class="header-actions"><a class="action small dark" href="guide/松灯湾_家园设计与施工.pdf" download><i data-icon="download"></i>下载图册</a><button class="plain burger" aria-expanded="false" aria-controls="navigation" aria-label="导航菜单"><i data-icon="menu"></i></button></div>
 </div></header>
@@ -26,14 +28,14 @@
 <div class="eyebrow"><span></span>饥困荒野 · 家园设计与施工</div>
 <h1>松灯湾</h1>
 <p>从四星小院，到灯火沿岸的林间聚落。</p>
-<div class="hero-cta"><a class="action gold" href="#map"><i data-icon="map"></i>探索全景地图</a><a class="action outline" href="#build"><i data-icon="checklist"></i>查看施工计划</a></div>
+<div class="hero-cta"><a class="action gold" href="#map"><i data-icon="map"></i>探索全景地图</a><a class="action outline" href="#grid"><i data-icon="grid"></i>查看网格施工图</a></div>
 </div>
 <div class="slider"><button id="viewScene" title="放大效果图"><i data-icon="image"></i><span id="sceneLabel">暮色 · 归家小院</span></button><span class="counter" id="slideNum">01 / 04</span><button id="prev" aria-label="上一幅效果图"><i data-icon="left"></i></button><button id="next" aria-label="下一幅效果图"><i data-icon="right"></i></button></div>
 </div></section>
 <noscript>开启 JavaScript 后可操作地图和预算。你也可以下载本页顶部的 PDF 图册。</noscript>
 <section id="map" class="wrap section">
 <div class="section-head"><div><div class="kicker">Master plan</div><h2>全景地图</h2></div>
-<div class="segmented" id="layers"><button data-layer="zone" aria-pressed="true"><i data-icon="layers"></i>功能分区</button><button data-layer="route"><i data-icon="route"></i>通行路线</button><button data-layer="star"><i data-icon="star"></i>开地星级</button></div></div>
+<div class="segmented" id="layers"><button data-layer="zone" aria-pressed="true"><i data-icon="layers"></i>功能分区</button><button data-layer="route"><i data-icon="route"></i>通行路线</button><button data-layer="star"><i data-icon="star"></i>开地星级</button><button class="grid-link" id="goGrid"><i data-icon="grid"></i>网格施工图</button></div></div>
 <div class="plan-grid">
 <div class="map-section">
 <div class="map-shell">
@@ -51,6 +53,30 @@
 <aside class="zones"><div class="zone-head"><h3>分区索引</h3><span>6 个分区</span></div><div id="zoneList"></div></aside>
 </div>
 </section>
+<section class="wrap section" id="grid" aria-labelledby="grid-title">
+<div class="section-head"><div><div class="kicker">Construction grid</div><h2 id="grid-title">网格施工图</h2></div>
+<div class="g-actions"><button class="action outline-green" id="g-csv"><i data-icon="download"></i>坐标清单</button><button class="action dark" id="g-print"><i data-icon="image"></i>下载图纸</button></div></div>
+<div id="g-tabs" aria-label="施工图范围"></div>
+<div id="g-work" class="g-work">
+<div class="g-left">
+<div class="g-toolbar"><b id="g-scale"></b><label class="g-fine"><input type="checkbox" id="g-fine" checked>细分格</label><div class="g-switch"><button id="g-minus" aria-label="缩小图纸"><i data-icon="minus"></i></button><button id="g-fit" title="恢复原始大小">100%</button><button id="g-plus" aria-label="放大图纸"><i data-icon="plus"></i></button><button id="g-wide" aria-label="展开图纸"><i data-icon="expand"></i></button></div></div>
+<div id="g-pan" tabindex="0" aria-label="可缩放施工图，点选图标查看占格。放大后可用滚动条或触摸平移。"><div id="g-paper"></div></div>
+<div class="g-key"><span><i></i>建筑预留</span><span><i></i>留路</span><span><i></i>原有地标</span><span><i></i>选中</span><span id="g-readout"></span></div>
+</div>
+<aside class="g-card">
+<label class="g-search" for="g-choose">定位建筑 <span id="g-count"></span></label>
+<select id="g-choose" aria-label="选择建筑"></select>
+<div id="g-focus" aria-live="polite"></div>
+<p id="g-area-note"></p><div class="g-btns"><button id="g-edit" class="action dark">调整摆位</button><button id="g-measure" class="action outline-green">截图量格</button></div>
+<div id="g-notice" role="status"></div>
+</aside>
+</div>
+<div class="g-note"><strong>读图</strong><div>一大格按一块可铺地皮预留。实线向右数列、向下数行。细线每 ¼ 格一条，只辅助对齐。图框是设计范围，建筑的实际底座需在游戏中核实。<button id="g-more" class="link">查看尺寸依据</button></div></div>
+<details id="g-basis"><summary>地皮、底座和边界怎么校准</summary><div id="g-proof"></div></details>
+<details id="g-register" open><summary>建筑定位表 <span id="g-reg-label"></span></summary>
+<div class="g-scroller"><table><thead><tr><th>编号 · 名称</th><th>全图坐标</th><th>区内坐标</th><th>预留宽 × 深</th><th>预留面积</th><th>底座宽 × 深</th><th>施工要点</th></tr></thead><tbody id="g-rows"></tbody></table></div></details>
+<div class="g-bottom"><span id="g-save">摆位和量格结果仅保存在当前浏览器。</span><button id="g-undo" disabled>撤销上次调整</button><button id="g-build" class="link">本区施工任务</button></div>
+</section>
 <section class="tint" id="design"><div class="wrap section">
 <div class="section-head"><div><div class="kicker">Design details</div><h2>分区设计</h2></div>
 <a class="link" href="images/松灯湾_四星施工图.png" download><i data-icon="download"></i>四星施工图</a></div>
@@ -59,7 +85,7 @@
 <button class="illustration" data-zoom="zone"><img id="detailImg" alt="" loading="lazy"><span class="expand"><i data-icon="expand"></i></span></button>
 <div id="detailText"></div>
 </div>
-<div class="drawing-links"><button data-zoom="yard"><i data-icon="grid"></i>8 × 8 摆位详图</button><button data-zoom="farm"><i data-icon="sprout"></i>种植与生产详图</button><button data-zoom="lighting"><i data-icon="lamp"></i>门庭与灯景详图</button></div>
+<div class="drawing-links"><button id="g-from-detail"><i data-icon="grid"></i>本区网格图</button><button data-zoom="yard"><i data-icon="grid"></i>原版小院详图</button><button data-zoom="farm"><i data-icon="sprout"></i>种植与生产详图</button><button data-zoom="lighting"><i data-icon="lamp"></i>门庭与灯景详图</button></div>
 </div></section>
 <section id="build" class="wrap section">
 <div class="section-head"><div><div class="kicker">Construction</div><h2>分期施工计划</h2></div>
@@ -99,6 +125,8 @@
 <section id="downloads"><div class="wrap section">
 <div><div class="kicker">Project files</div><h2>设计资料</h2></div>
 <div class="downloads">
+<a href="assets/grid-overview.png" download><i data-icon="grid"></i>全景网格底图 <small>PNG</small></a>
+<a href="assets/grid-yard.png" download><i data-icon="house"></i>小院网格底图 <small>PNG</small></a>
 <a href="guide/松灯湾_家园设计与施工.pdf" download><i data-icon="book"></i>五页设计图册 <small>PDF</small></a>
 <a href="images/松灯湾_家园全景.png" download><i data-icon="image"></i>家园全景图 <small>PNG</small></a>
 <a href="images/松灯湾_四星施工图.png" download><i data-icon="grid"></i>四星施工图 <small>PNG</small></a>
@@ -108,4 +136,12 @@
 </div></section>
 </main>
 <dialog id="viewer"><div class="viewer-head"><b id="imageTitle"></b><div><button class="plain" id="shrink" aria-label="缩小图片"><i data-icon="minus"></i></button><button class="plain" id="enlarge" aria-label="放大图片"><i data-icon="plus"></i></button><a id="imageDownload" class="plain" download aria-label="下载当前图片"><i data-icon="download"></i></a><button class="plain" id="dismiss" aria-label="关闭"><i data-icon="close"></i></button></div></div><div id="canvas"><img id="picture" alt=""></div></dialog>
+<dialog id="g-dialog" aria-labelledby="g-form-title"><form id="g-form">
+<div class="g-top"><h3 id="g-form-title">调整摆位</h3><button type="button" class="plain" id="g-cancel" aria-label="关闭调整"><i data-icon="close"></i></button></div>
+<p id="g-form-hint"></p>
+<div class="g-pair"><label>全图左上角<input id="g-start" placeholder="如 L8" required autocomplete="off"></label><label>预留宽 × 深<span><input id="g-w" type="number" required min="1" max="36" aria-label="预留宽"> × <input id="g-h" type="number" required min="1" max="29" aria-label="预留深"></span></label></div>
+<div class="g-pair"><label>底座尺寸来源<select id="g-kind"><option value="0">待核实</option><option value="1">个人实测</option><option value="2">截图估测</option></select></label><label>底座宽 × 深<span><input aria-label="底座宽" type="number" id="g-mw" min="0.01" step="0.01" max="36"> × <input aria-label="底座深" id="g-mh" type="number" min="0.01" step="0.01" max="29"></span></label></div>
+<p>单位为地皮。预留按整格计算，底座可填小数。用游戏中的摆放框量底座，四周多出的格子留给操作。</p>
+<div id="g-err" role="alert"></div>
+<div class="g-btns"><button id="g-reset" type="button" class="action outline-green">填入原方案</button><button type="submit" class="action dark">保存位置</button></div></form></dialog>
 </body></html>

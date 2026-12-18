@@ -6,7 +6,24 @@
 
 **[在线浏览松灯湾](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/)**　·　**[下载完整静态网站](https://github.com/puyanguvic/Don-t-Starve-Newhome-Design/archive/refs/heads/main.zip)**　·　[网站入口文件](index.html)　·　[带标注的全景图](images/松灯湾_家园全景.png)
 
-点击[全景地图](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#map)、[分期施工](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#build)或[材料预算](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#budget)可直接进入对应页面。离线使用时，下载并解压整个目录，用浏览器打开根目录的 `index.html`。所有图纸都随网站提供，离线也可以看图、勾选施工任务和计算备料。页面进度保存在当前浏览器中，换设备或更换网址时不会自动同步。
+点击[全景地图](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#map)、[网格施工图](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#grid)、[分期施工](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#build)或[材料预算](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#budget)可直接进入对应页面。离线使用时，下载并解压整个目录，用浏览器打开根目录的 `index.html`。所有图纸都随网站提供，离线也可以看图、勾选施工任务和计算备料。页面进度保存在当前浏览器中，换设备或更换网址时不会自动同步。
+
+## 网格施工图
+
+[全景网格](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/?plan=all#grid)　·　[四星小院](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/?plan=1#grid)　·　[全景高清图](assets/grid-overview.png)　·　[小院高清图](assets/grid-yard.png)
+
+按家园之门、电话和仓库确定朝向。全图与六张分区图共用列号和行号。选择建筑即可查区内坐标、距离和预留面积。下表是原方案，调整后以网页的建筑定位表为准。
+
+| 位置 | 全图 | 小院内 | 预留宽 × 深 |
+| --- | --- | --- | --- |
+| 家园之门 | O10–P11 | D4–E5 | 2 × 2 |
+| 仓库 | R7–S8 | G1–H2 | 2 × 2 |
+| 第一口锅 | L8 | A2 | 1 × 1 |
+| 帐篷 | L13–M14 | A7–B8 | 2 × 2 |
+
+**计量说明**　1 大格对应 1 块铺地地皮。36 × 29 是设计画布，8 × 8 是小院样板。门前横向参考[玩家家园实拍](https://img2-tc.tapimg.com/moment/etag/FqtiA3Ep2hoJC0iMdaNZBl2FESPx_20261205113042.jpg)中的三段庭院和两条间隔。四等分细线方便对齐，不能据此推定游戏的吸附步长。尚未核实的建筑底座显示「待核实」，表中给出施工预留量。
+
+选择「截图量格」可在本地图片上标四个参照角、两个底座角，估算建筑的宽和深。实测时按游戏摆放框核对。调整摆位会检查越界、占路和重叠。可导出当前图纸及 CSV 定位表，截图不会上传。
 
 ## 从全景到开工
 
@@ -62,6 +79,7 @@
 - `plans.js` 定义区域、地块、通行路线、施工任务和预估工时。
 - `bom.js` 保存升级条件、设施配方、版本差异和资料来源。
 - `app.js` 处理地图联动、进度、用料汇总及 CSV 导出。
+- `assets/grid-data.js` 定义施工网格、预留位置与通道，`assets/grid.js` 管理图纸与导出，`assets/grid-ruler.js` 处理本地截图测量。
 - `assets/` 存放地图底图、分区图和效果图，`images/`、`guide/` 保留原版图纸与手册。
 
 [GitHub Pages 站点](https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/)使用仓库根目录的 `index.html` 作为入口。图片、脚本和图纸均使用相对路径。
