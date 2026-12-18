@@ -1,7 +1,7 @@
 // Scheme coordinates are zero-based tile reservations, not game collision or unlock data.
 window.BayPlan=(()=>{
   const regions=[
-    ['归家小院',11,6,8,8,'#e6efdd','以家园之门为基准，电话在右。先落仓库与第一口锅，门前直通桥口。'],
+    ['归家小院',11,5,8,9,'#e6efdd','北侧第 1 排是草带参考范围。第 4、7 排留横路，第 5、6 排门庭居中。'],
     ['池畔菜园',0,6,11,8,'#deebcc','先认淡水，再选田址。每块田内的九点只表示种植坑。'],
     ['驿站与秋林',19,0,17,14,'#fae8c9','从仓库接驿站，向右到工坊，右上留出巴士小路。'],
     ['桥南广场',11,14,16,8,'#ede4ef','桥口向下接广场。右侧沼泽位置为推定，不跨水铺路。'],
@@ -35,7 +35,7 @@ window.BayPlan=(()=>{
   };
   const mark='mark',green='green';
   add(0,'家园之门','gate',14,9,2,2,'门框左上角为量距原点。先对齐电话，再确定左右。',mark);
-  add(0,'仓库','store',17,6,2,2,'对准已有仓库，入口朝第 3 行横路。',mark);
+  add(0,'仓库','store',17,6,2,2,'对准已有仓库，入口朝第 4 行横路。',mark);
   add(0,'烹饪锅 ①','pot',11,7,1,1,'先建这一口，朝下接菜园与仓库之间的路。');
   add(0,'烹饪锅 ②','pot',12,7,1,1,'备用位。第一口锅不够用时再补。');
   add(0,'食材箱','chest',11,6,1,1,'食材与锅相邻，空出右侧操作位。');
@@ -44,7 +44,7 @@ window.BayPlan=(()=>{
   add(0,'电话','phone',17,9,1,1,'按原电话位置定向，前方留出操作位。',mark);
   add(0,'补给箱','chest',18,9,1,1,'去驿站前顺手取用。');
   add(0,'帐篷','tent',11,12,2,2,'出口向上，先留位置，解锁后搭建。');
-  add(0,'科学机器','tool',17,12,1,2,'从第 6 行横路进入制作区。');
+  add(0,'科学机器','tool',17,12,1,2,'从第 7 行横路进入制作区。');
   add(0,'炼金引擎','tool',18,12,1,2,'解锁后再放，过窄时优先移到工坊一侧。');
   add(1,'淡水池','pond',1,6,2,2,'优先按实际水源定位，南边留出取水位。',mark);
   add(1,'衣柜','wardrobe',4,6,1,2,'作为门左区域的方向参照。',mark);
@@ -84,5 +84,8 @@ window.BayPlan=(()=>{
   add(5,'白树林','pine',7,24,2,3,'高树靠水岸，前方小径向下转。',green);
   add(5,'矮花境','flower',4,22,3,1,'温泉以南延伸浅色花带。',green);
   add(5,'短栅','fence',2,26,3,1,'只围靠岸一段，转角处留口。');
-  return {W,H,regions,items,cells,paths,bridges};
+  // The northern reference strip stays outside the buildable design cells.
+  const yard=regions[0];
+  const isBank=(x,y)=>y===yard.y && x>=yard.x && x<yard.x+yard.w;
+  return {W,H,regions,items,cells,paths,bridges,isBank};
 })();

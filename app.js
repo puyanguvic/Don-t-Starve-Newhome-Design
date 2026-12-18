@@ -33,7 +33,7 @@ const zonePath=i=>'assets/'+zones[i].art;
 $('paintings').innerHTML=paints.map(([k,n,desc],i)=>'<button data-zoom="art'+i+'"><div><img src="'+artPath(i)+'" loading="lazy" alt="'+n+'"><span class="expand">'+icon('expand')+'</span></div><h3>'+n+'</h3><p>'+desc+'</p></button>').join('');
 function rotate(step){slide=(slide+step+4)%4;$('cover').src=artPath(slide);$('cover').alt=paints[slide][1]+' · 概念效果图';$('sceneLabel').textContent=paints[slide][1];$('slideNum').textContent=pad(slide+1)+' / 04';$('overview').classList.toggle('other',!!slide)}
 $('prev').onclick=()=>rotate(-1);$('next').onclick=()=>rotate(1);
-const large={paving:['assets/gate-course.png','门庭铺地对缝图'],atlas:['images/松灯湾_家园全景.png','全景图与地块星级'],yard:['images/松灯湾_四星施工图.png','四星摆位详图'],farm:['assets/farm-plan.svg','种植与生产详图'],lighting:['assets/lighting.svg','门庭与灯景详图'],schedule:['assets/schedule.svg','施工与备料']};
+const large={paving:['assets/gate-course.png?v=310ffa2e','门庭铺地对缝图'],atlas:['images/松灯湾_家园全景.png','全景图与地块星级'],yard:['images/松灯湾_四星施工图.png?v=a8d4bfd9','四星摆位详图'],farm:['assets/farm-plan.svg','种植与生产详图'],lighting:['assets/lighting.svg','门庭与灯景详图'],schedule:['assets/schedule.svg','施工与备料']};
 let magnification=1;
 function pictureZoom(v){magnification=Math.max(1,Math.min(4,v));$('picture').style.width=(100*magnification)+'%';$('picture').style.height=magnification===1?'100%':'auto';$('enlarge').disabled=magnification===4;$('shrink').disabled=magnification===1}
 function view(id){
