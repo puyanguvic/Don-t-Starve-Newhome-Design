@@ -85,12 +85,39 @@ function symbol(m,small,exporting){
  }
  return '<g transform="translate('+x+' '+y+')" data-piece="'+m.id+'" class="g-piece" role="button" aria-label="'+m.name+'，全图 '+range(m)+'，预留 '+m.w+' 乘 '+m.h+' 格"><title>'+m.name+' · '+range(m)+' · 预留 '+m.w+' × '+m.h+' 格</title>'+box+rect(5,5,w-10,h-10,'url(#bay-mesh)')+inner+icons+'</g>';
 }
+// Only the original door reservation has a surveyed paving reference.
+let course=2;
+const courseText={
+ 0:'门槛位于四格交点。选择阶段查看铺地范围。',
+ 2:'橙色两格先试铺。D6、E6 对应 O12、P12。',
+ 6:'橙色门前试铺，浅黄向上续铺。合计 6 格。',
+ 10:'下方虚框为可选延伸，确认空地后再铺。共 10 格。'
+};
+function gateSelected(){return scope===0 && selected===list[0]}
+function defaultGate(){return ['x','y','w','h'].every(k=>list[0][k]===original[0][k])}
+function activeCourse(){return gateSelected() && defaultGate() ? course : 0}
+function courseLayer(){
+ const stage=activeCourse();
+ if(!stage)return '';
+ let s='<g pointer-events="none">';
+ const rows=stage===2?[6]:stage===6?[6,3,2]:[6,3,2,7,8];
+ for(const row of rows)for(const col of [3,4]){
+   const x=col*unit,y=(row-1)*unit,opt=row>6;
+   s+=rect(x+2,y+2,96,96,opt?'#f4ecda':row===6?'#ffcf78':'#f8e0ad',
+    'stroke="'+(opt?'#997146':'#ae6528')+'" stroke-width="3" '+(opt?'stroke-dasharray="8 5"':''));
+   s+=label(x+50,y+48,addr(col,row-1),29,'#744023',700);
+   s+=label(x+50,y+76,opt?'可选':row===6?'试铺':'续铺',20,'#704124');
+ }
+ const top=stage===2?300:100,bottom=stage===10?800:600;
+ s+='<path d="M400 '+top+'V300M400 500V'+bottom+'" stroke="#136151" stroke-width="6" stroke-dasharray="11 5"/>';
+ return s+'</g>';
+}
 function drawing(exporting=false){
  const r=region(),w=r.w*unit,h=r.h*unit,small=!exporting&&r.w/zoom>15;
  const ww=w+2*pad,hh=h+2*pad,band=exporting?Math.max(94,ww*.046):0;
  const labels=exporting?label(ww/2,band*.38,'松灯湾   /   '+r.name+'   ·   施工预留图',band*.31,'#174e42',700)+
- label(ww/2,band*.78,'全图坐标  ·  1 格 = 1 块铺地地皮  ·  图中宽 × 深为设计预留，实际占地需试放',band*.17)+
- label(ww/2,hh+band*1.4,'图框为设计范围。棕色虚线是通道，青色虚框仅在录入底座后显示。',band*.18)+
+ label(ww/2,band*.78,'全图坐标  ·  每大格按一格地皮预留  ·  图中宽 × 深为设计预留，实际占地需试放',band*.17)+
+ label(ww/2,hh+band*1.4,activeCourse()?'门庭铺地 · '+courseText[course]:'图框为设计范围。棕色虚线是通道，青色虚框仅在录入底座后显示。',band*.18)+
  label(ww/2,hh+band*1.75,'详细尺寸与依据见坐标清单    /    '+r.w+' × '+r.h+' 格图框',band*.16):'';
  let out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+ww+' '+(hh+2*band)+'" width="'+ww+'" height="'+(hh+2*band)+'" font-family="Noto Sans CJK SC,Microsoft YaHei,PingFang SC,sans-serif">'+window.BaySymbols+
  '<defs><pattern id="bay-mesh" width="100" height="100" patternUnits="userSpaceOnUse">'+(fine&&!small?'<path d="M25 0V100M50 0V100M75 0V100M0 25H100M0 50H100M0 75H100" stroke="#657b73" stroke-opacity=".26" stroke-width="1"/>':'')+
@@ -129,6 +156,7 @@ function drawing(exporting=false){
    out+='<path d="M'+((15-r.x)*100)+' '+((start-r.y)*100)+'V'+((stop-r.y)*100)+'" stroke="#b68b50" stroke-width="'+(small?10:5)+'" stroke-dasharray="12 9"/>';
  }
  out+=rect(0,0,w,h,'url(#bay-mesh)','stroke="#77978a" stroke-width="1.8"');
+ out+=courseLayer();
  for(const m of visible())out+=symbol(m,small,exporting);
  if(exporting&&scope===-1){
    for(const [i,x,y] of [[0,15,5.25],[1,5.5,5.25],[2,28,14.72],[3,17.15,15.25],[4,18.12,27.69],[5,5.5,15.25]]){
@@ -175,6 +203,10 @@ function size(){
  paper.style.width=width+'px';paper.style.height=width/ratio+'px';
 }
 function draw(){
+ $('paving').hidden=!gateSelected();
+ $('paving').querySelector('div').hidden=!defaultGate();
+ $('phase').textContent=defaultGate()?courseText[course]:'门的位置或预留已调整，详图沿用原设计坐标。';
+ for(const b of $('paving').querySelectorAll('button'))b.setAttribute('aria-pressed',String(+b.dataset.course===course));
  paper.innerHTML=drawing();size();
  $('fine').parentElement.hidden=region().w/zoom>15;
  $('fit').textContent=Math.round(zoom*100)+'%';$('minus').disabled=zoom<=1;$('plus').disabled=zoom>=4;
@@ -193,6 +225,8 @@ $('tabs').innerHTML=[all,...regions].map(r=>'<button data-tab="'+r.i+'">'+r.name
 $('tabs').onclick=e=>{const t=e.target.closest('[data-tab]');if(t)show(+t.dataset.tab)};
 function details(){
  $('choose').value=selected.id;
+ const rNote=region().note||'全图采用统一坐标。点分区名进入详图，或放大查看每座建筑。蓝色为水域或未绘范围。';
+ $('area-note').textContent=gateSelected() && defaultGate()?'铺地时以门槛中心为准。格内 D、E 是小院列号，图边 O、P 是全图列号。':rNote;
  const m=selected,r=regions[m.z];
  const desc=[
   ['全图坐标',range(m)],['区内坐标',range(m,r)],
@@ -219,7 +253,6 @@ function show(i,id){
  $('reg-label').textContent=(scope===-1?'全景':r.name)+' · '+current.length+' 项';
  $('rows').innerHTML=current.map(m=>'<tr data-id="'+m.id+'"><td><button>'+m.id+'　'+m.name+'</button></td><td>'+range(m)+'</td><td>'+range(m,regions[m.z])+'</td><td>'+m.w+' × '+m.h+'</td><td>'+m.w*m.h+' 格</td><td>'+measure(m)+'</td><td>'+m.tip+'</td></tr>').join('');
  $('readout').textContent=addr(r.x,r.y)+' – '+addr(r.x+r.w-1,r.y+r.h-1);
- $('area-note').textContent=r.note||'全图采用统一坐标。点分区名进入详图，或放大查看每座建筑。蓝色为水域或未绘范围。';
  details();draw();center();
 }
 function select(id,move=true){
@@ -227,6 +260,13 @@ function select(id,move=true){
  if(scope!==-1&&m.z!==scope){show(m.z,id);return}
  selected=m;details();draw();if(move)center()
 }
+$('gate').onclick=()=>{
+ course=2;zoom=1;show(0,list[0].id);$('work').scrollIntoView({block:'start'});
+};
+$('paving').onclick=e=>{
+ const b=e.target.closest('button[data-course]');
+ if(b){course=Number(b.dataset.course);draw();center()}
+};
 $('choose').onchange=e=>select(e.target.value);
 paper.onclick=e=>{
  const area=e.target.closest('[data-area]'),piece=e.target.closest('[data-piece]');
