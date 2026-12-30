@@ -3,7 +3,7 @@ window.BayStudio=(()=>{
 'use strict';
 const {regions,cells,paths,bridges,W,items,isBank}=window.BayPlan;
 const plans=[
- ['四星日用','先留好双柱横路和门前横路。左上做饭，右上卸货，帐篷与制作台分居桥口两侧。'],
+ ['四星日用','先留好双柱横路和门前横路。左上做饭，右上卸货，帐篷与制作台分居南向步道两侧。'],
  ['丰收工坊','左上四锅靠近冰箱，晾架和鸟笼放左侧。右侧加工作台，下方集中存木石。'],
  ['花园庭院','双柱前留白，棋盘地板两侧配低花和立灯。左下留帐篷，右下做唱片与休息角。'],
  ['原有设施','按照片里的相对位置试摆，保留左侧木箱和右侧帐篷。被遮住的落点及画面外的设施待核对。']
@@ -42,7 +42,7 @@ entry('fence','矮栅',8,2,5,'短段分隔，路口留开。');
 entry('carpet','地毯',8,4,5,'铺装层允许叠放设施，是否能铺以游戏预览为准。');
 entry('phone','电话',4,5,6,'电话旁不必另加箱子。H5 可以保持空白。','机身约 0.5 格，底脚更窄');
 entry('store','家园仓库',14,12,6,'仓库与普通木箱分开标记。先对照自己的仓库入口，再布置厨房。');
-entry('gate','家园之门',10,8,6,'门槛中点对准中缝。试排时可以移动，铺地参考线仍保留在原位。','两侧门脚相距约 1 格');
+entry('gate','家园之门',16,16,6,'四个灰格对应门区。图纸保留 2 × 2 格，以 S20 量距，沿 S、T 两列的中缝铺地。');
 const map={twig:'sapling',farm:'bed',berry:'shrub',tool:'science',pine:'tree'};
 for(const m of items){
  if(m.id==="A09")continue;
@@ -59,12 +59,13 @@ function yard(n){
  const a=[];
  const add=(key,x,y,id,stage,note='',rot=0)=>a.push(create(key,x,y,id,stage,note,rot));
  const deco=(key,x,y,rot=0)=>add(key,x,y,'D'+String(a.length+1).padStart(2,'0'),3,'',rot);
- add('gate',27,36,'A01',0);
+ add('gate',24,32,'A01',0);
+ Object.assign(a[0],{lock:true,source:3});
  if(n===3){
   add('column',22,19,'P01',0);add('column',39,19,'P02',0);
   add('pot',9,38,'A03',0);add('chest',19,32,'A05',0,'门左的箱子');
-  add('science',22,30,'A11',0);add('alchemy',13,29,'A12',0,'设备类型待核');
-  add('tent',36,28,'A10',0);add('phone',46,36,'A08',0);return a;
+  add('science',19,25,'A11',0);add('alchemy',13,29,'A12',0,'设备类型待核');
+  add('tent',40,26,'A10',0);add('phone',46,36,'A08',0);return a;
  }
  add('store',49,10,'A02',0);
  add('phone',50,34,'A08',0);
@@ -89,13 +90,13 @@ function yard(n){
    add('compost',25,9,'F01',2);
    add('bed',31,8,'F02',2);
    deco('shrub',24,65);deco('shrub',35,65);
-   deco('lamp',24,44);deco('lamp',37,44);
-   deco('flower',24,34);deco('flower',37,34);
+   deco('lamp',15,47);deco('lamp',46,47);
+   deco('flower',15,34);deco('flower',46,34);
 
   }else{
-   deco('flower',24,44);deco('flower',37,44);
+   deco('flower',15,44);deco('flower',46,44);
    deco('flower',24,65);deco('flower',37,65);
-   deco('lamp',24,33);deco('lamp',37,33);
+   deco('lamp',15,33);deco('lamp',46,33);
    deco('tree',9,41);deco('tree',57,41);
    deco('fence',0,70);deco('fence',8,70);
   }
@@ -104,8 +105,8 @@ function yard(n){
   add('bench',24,12,'M02',2);add('bench',32,12,'M03',2);
   add('wardrobe',1,41,'L01',2);
   deco('carpet',28,16);
-  for(const x of [24,37])for(const y of [8,18,34,44,57,67])deco('flower',x,y);
-  for(const x of [24,37])for(const y of [39,62])deco('lamp',x,y);
+  for(const x of [24,37])for(const y of [8,18,34,44,57,67])deco('flower',y===34||y===44?(x===24?15:46):x,y);
+  for(const x of [24,37])for(const y of [39,62])deco('lamp',y===39?(x===24?15:46):x,y);
   for(const x of [1,9])deco('fence',x-1,70);
   deco('tree',9,9);deco('tree',9,41);deco('tree',57,65);
   deco('bench',48,65);deco('lamp',60,41);
@@ -142,7 +143,8 @@ function visit(z,m,fn){
 function invalid(z,m,a){
  const r=regions[z];
  if(![m.x,m.y,m.w,m.h].every(Number.isFinite)||m.x<0||m.y<0||m.w<=0||m.h<=0||m.x+m.w>r.w*8+1e-6||m.y+m.h>r.h*8+1e-6)return '超出分区边缘';
- if(visit(z,m,(x,y)=>cells[y][x]!==z))return '岸边或区外，需先核对边界';
+ if(visit(z,m,(x,y)=>cells[y][x]!==z))return '超出本区地形轮廓';
+ if(z===3&&m.key!=='carpet'&&visit(z,m,(x,y)=>x===23&&y===28))return 'X29 是侧台唯一陆路，请保持通畅';
  const conflict=a.find(o=>o.id!==m.id&&(m.key==='carpet')===(o.key==='carpet')&&intersects(o,m));
  return conflict?'与'+catalog[conflict.key].name+' '+conflict.id+' 重叠':''
 }

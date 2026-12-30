@@ -27,13 +27,13 @@ const navs=Array.from(document.querySelectorAll('nav a'));
 function track(){let active=navs.filter(a=>q(a.hash).getBoundingClientRect().top<window.innerHeight*.31).pop()||navs[0];for(const a of navs)a.classList.toggle('active',a===active)}
 window.addEventListener('scroll',track,{passive:true});track();
 
-let phase=0,zone=0,slide=0,layer='zone',scale=1,dx=0,dy=0;
+let phase=0,zone=0,slide=0;
 const artPath=i=>'assets/'+paints[i][0]+'.webp';
 const zonePath=i=>'assets/'+zones[i].art;
 $('paintings').innerHTML=paints.map(([k,n,desc],i)=>'<button data-zoom="art'+i+'"><div><img src="'+artPath(i)+'" loading="lazy" alt="'+n+'"><span class="expand">'+icon('expand')+'</span></div><h3>'+n+'</h3><p>'+desc+'</p></button>').join('');
 function rotate(step){slide=(slide+step+4)%4;$('cover').src=artPath(slide);$('cover').alt=paints[slide][1]+' · 概念效果图';$('sceneLabel').textContent=paints[slide][1];$('slideNum').textContent=pad(slide+1)+' / 04';$('overview').classList.toggle('other',!!slide)}
 $('prev').onclick=()=>rotate(-1);$('next').onclick=()=>rotate(1);
-const large={paving:['assets/gate-course.png?v=52ffe974','门庭铺地对缝图'],atlas:['images/松灯湾_家园全景.png?v=a58bd9f6','全景图与地块星级'],yard:['images/松灯湾_四星施工图.png?v=fd0dcd17','四星摆位详图'],farm:['assets/farm-plan.svg','种植与生产详图'],lighting:['assets/lighting.svg','门庭与灯景详图'],schedule:['assets/schedule.svg','施工与备料']};
+const large={paving:['assets/gate-course.png?v=c792a775','门庭铺地对缝图'],atlas:['images/松灯湾_家园全景.png?v=aa02e5d5','14 级全岛分区图'],yard:['images/松灯湾_四星施工图.png?v=32126fdd','四星摆位详图'],farm:['assets/level14-zone1.svg?v=aaa01145','池畔菜园试摆'],lighting:['assets/level14-route.png?v=9cf6bc5b','全岛通行路线'],schedule:['assets/schedule.svg','施工与备料']};
 let magnification=1;
 function pictureZoom(v){magnification=Math.max(1,Math.min(4,v));$('picture').style.width=(100*magnification)+'%';$('picture').style.height=magnification===1?'100%':'auto';$('enlarge').disabled=magnification===4;$('shrink').disabled=magnification===1}
 function view(id){
@@ -47,44 +47,16 @@ each('[data-zoom]',b=>b.onclick=()=>view(b.dataset.zoom));$('dismiss').onclick=(
 $('viewer').onclick=e=>{if(e.target===$('viewer'))$('viewer').close()};
 $('enlarge').onclick=()=>pictureZoom(magnification+.5);$('shrink').onclick=()=>pictureZoom(magnification-.5);
 $('picture').onclick=()=>pictureZoom(magnification>1?1:2);
-function move(){
- const v=$('viewport');const a=v.clientWidth*(scale-1)*.5,b=v.clientHeight*(scale-1)*.5;
- dx=Math.max(-a,Math.min(a,dx));dy=Math.max(-b,Math.min(b,dy));
- $('world').style.transform='translate('+dx+'px,'+dy+'px) scale('+scale+')';
- $('markers').style.setProperty('--inverse',1/scale);
- v.classList.toggle('pannable',scale>1);$('minus').disabled=scale<=1;$('plus').disabled=scale>=3
-}
-const zoomTo=n=>{scale=Math.min(3,Math.max(1,n));move()};
-$('plus').onclick=()=>zoomTo(scale+.5);$('minus').onclick=()=>zoomTo(scale-.5);$('origin').onclick=()=>zoomTo(1);
-window.addEventListener('resize',move);
-let drag;
-const viewport=$('viewport');
-viewport.onpointerdown=e=>{if(scale===1||e.target.closest('button'))return;viewport.setPointerCapture(e.pointerId);drag=[e.clientX-dx,e.clientY-dy]};
-viewport.onpointermove=e=>{if(!drag)return;dx=e.clientX-drag[0];dy=e.clientY-drag[1];move()};
-viewport.onlostpointercapture=()=>drag=null;
-viewport.onkeydown=e=>{let step={ArrowUp:[0,40],ArrowDown:[0,-40],ArrowLeft:[40,0],ArrowRight:[-40,0]}[e.key];if(scale>1&&step){e.preventDefault();dx+=step[0];dy+=step[1];move()}};
-function pin(x,y,id,html,kind,label){return '<button class="pin '+kind+'" style="left:'+x/18+'%;top:'+y/12.8+'%" data-zone="'+id+'" aria-label="'+label+'" aria-pressed="'+(id===zone)+'">'+html+'</button>'}
-function drawMap(){
- each('[data-layer]',b=>pressed(b,b.dataset.layer===layer));
- let z=zones[zone],route=layer==='route';
- $('routes').innerHTML=route?'<path class="outline-stroke" d="'+z.route+'"/><path class="main-stroke" d="'+z.route+'"/>':'';
- $('markers').innerHTML=layer==='star'?stars.map(([n,key,x,y,id])=>pin(x,y,id,n+'★<span>'+key+'</span>','star-pin',n+'星'+key)).join(''):zones.map((v,i)=>pin(...v.at,i,icon(v.icon)+'<span>'+v.name+'</span>','zone-pin',v.name)).join('');
- $('mapNote').innerHTML=icon(route?'route':layer==='star'?'star':'map')+'<span>'+(route?z.road+' 虚线示意本区常用走法。':layer==='star'?'四星和十五星新增位置待核。八星沼泽、十星冰面为推定。点击星级查看所属分区。':'选择地图标记查看分区。图中岸线经过简化，图标不代表实际占地。')+'</span>';
- each('.zone-item',b=>{const sel=+b.dataset.zone===zone;pressed(b,sel);b.nextElementSibling.hidden=!sel});
-}
-$('zoneList').innerHTML=zones.map((v,i)=>'<div><button class="zone-item" data-zone="'+i+'">'+icon(v.icon)+'<b>'+v.name+'</b><small>'+v.stage+'</small>'+icon('right')+'</button><div class="zone-lead" hidden><p>'+v.role+'</p><button class="link" data-detail="'+i+'">查看分区设计</button></div></div>').join('');
 $('zoneTabs').innerHTML=zones.map((v,i)=>'<button data-zone="'+i+'">'+v.name+'</button>').join('');
 function pickZone(i){
- zone=+i;drawMap();each('#zoneTabs button',b=>pressed(b,+b.dataset.zone===zone));
+ zone=+i;each('#zoneTabs button',b=>pressed(b,+b.dataset.zone===zone));
  const z=zones[zone];$('detailImg').src=zonePath(zone);$('detailImg').alt=z.name+'分区布局示意';
  $('detailText').innerHTML='<small>'+z.stage+'　/　'+z.role+'</small><h3>'+z.title+'</h3><p>'+z.text+'</p><dl>'+z.details.map(([a,b])=>'<div><dt>'+a+'</dt><dd>'+b+'</dd></div>').join('')+'</dl><button id="goBuild" class="action dark">'+icon('checklist')+'查看本期任务</button>';
  $('goBuild').onclick=()=>{phase=zone;build();scroll('build')}
 }
-function fitZone(i){pickZone(i);zoomTo(1)}
-bind('zoneTabs','zone',fitZone);bind('zoneList','zone',fitZone);bind('markers','zone',v=>pickZone(v));
-bind('zoneList','detail',v=>{pickZone(v);scroll('design')});
-bind('layers','layer',v=>{layer=v;zoomTo(1);drawMap()});pickZone(0);move();
-$('goRoute').onclick=()=>{layer='route';fitZone(phase);scroll('map')};
+function fitZone(i){pickZone(i);window.BayView?.preset(+i)}
+bind('zoneTabs','zone',fitZone);pickZone(0);
+$('goRoute').onclick=()=>{window.BayView.preset(phase,'route');scroll('map')};
 const duration=t=>t>=60?Math.floor(t/60)+' 小时'+(t%60?' '+(t%60)+' 分':''):t+' 分钟';
 const minutes=k=>state.times[k]??zones[Math.floor(k/4)].todo[k%4][1];
 function timeUpdate(){

@@ -1,7 +1,7 @@
 (() => {
 'use strict';
-const {W,H,regions,items:original,cells,paths,bridges,isBank}=window.BayPlan;
-const $=id=>document.getElementById('g-'+id), storeKey='songdeng-grid-1';
+const {W,H,regions,items:original,cells,paths}=window.BayPlan;
+const $=id=>document.getElementById('g-'+id), storeKey='songdeng-grid-14-v1';
 const all={name:'全景总图',x:0,y:0,w:W,h:H,i:-1};
 const col=n=>n<26?String.fromCharCode(65+n):'A'+String.fromCharCode(65+n-26);
 const addr=(x,y)=>col(x)+(y+1);
@@ -10,21 +10,28 @@ function range(m,r=all){
  return a===b?a:a+'–'+b;
 }
 function parseCell(s){
- const m=String(s).trim().toUpperCase().match(/^([A-Z]|A[A-J])([1-9]|1[0-9]|2[0-9])$/);
- return m?[m[1].charCodeAt(m[1].length-1)-65+(m[1].length-1)*26,+m[2]-1]:null;
+ const value=String(s).trim().toUpperCase();
+ const pair=value.match(/^(\d{1,2})\s*[,，]\s*(\d{1,2})$/);
+ const m=value.match(/^([A-Z]|A[A-Z])(\d{1,2})$/);
+ if(!pair&&!m)return null;
+ const x=pair?+pair[1]-1:m[1].charCodeAt(m[1].length-1)-65+(m[1].length-1)*26;
+ const y=+(pair?pair[2]:m[2])-1;
+ return x>=0&&x<W&&y>=0&&y<H?[x,y]:null;
 }
 const offset=(m,gate)=>{
  const x=m.x-gate.x,y=m.y-gate.y;
  return (!x&&!y)?'量距原点':[x?(x<0?'左':'右')+Math.abs(x)+' 格':'',y?(y<0?'上':'下')+Math.abs(y)+' 格':''].filter(Boolean).join('，');
 };
-const measure=m=>m.key==='empty'?'无需底座':m.kind?m.mw+' × '+m.mh+' · '+(m.kind===1?'个人实测':'截图估测'):'待核实';
+const measure=m=>m.id==='A01'?'门区 2 × 2 格':m.key==='empty'?'无需底座':m.kind?m.mw+' × '+m.mh+' · '+(m.kind===1?'个人实测':'截图估测'):'待核实';
 function validate(m,list){
  const {x,y,w,h,mw,mh}=m;
+ if(m.id==='A01'&&(x!==18||y!==19||w!==2||h!==2))return '家园之门是图纸定位基准，预留范围固定为 S20–T21。';
  if(![x,y,w,h].every(Number.isInteger)||x<0||y<0||w<1||h<1||x+w>W||y+h>H)return '请检查尺寸，预留范围需要在图框以内。';
  if(![0,1,2].includes(m.kind)||(m.kind&&(!Number.isFinite(mw)||!Number.isFinite(mh)||mw<=0||mh<=0)))return '请补全底座宽、深。';
  if(m.kind&&(mw>w||mh>h))return '底座超出预留框，请扩大预留或换一个位置。';
  for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++){
-   if(isBank(a,b))return addr(a,b)+' 属于岸边参考排，实际可建边界待核。';
+   if(cells[b][a]<0)return addr(a,b)+' 在地形轮廓之外。';
+   if(a===23&&b===28)return 'X29 是侧台唯一的连接格，请保留通道。';
    if(cells[b][a]!==m.z)return addr(a,b)+' 超出本区设计范围。';
    if(paths.has(b*W+a))return addr(a,b)+' 已留作通道，请换个位置。';
    const other=list.find(k=>k.id!==m.id&&a>=k.x&&b>=k.y&&a<k.x+k.w&&b<k.y+k.h);
@@ -34,14 +41,54 @@ function validate(m,list){
 }
 const fields=['x','y','w','h','kind','mw','mh'];
 const pack=m=>fields.map(f=>m[f]);
+// Only read legacy entries. Keep the old version untouched so it can be restored.
+const previousDefaults=Object.fromEntries(original.map(m=>[m.id,[m.prevX,m.prevY,m.w,m.h]]));
+function migrate(previous){
+ const proposed=new Map(),failed=new Set();
+ for(const ref of original){
+  const old=previousDefaults[ref.id], record=previous[ref.id];
+  if(!old||!Array.isArray(record)||ref.key==='empty')continue;
+  const [x,y,w,h,kind,mw,mh]=record;
+  if(!kind&&old.every((v,i)=>record[i]===v))continue;
+  const m={...ref,x:ref.x+x-old[0],y:ref.y+y-old[1],w:w===old[2]?ref.w:w,h:h===old[3]?ref.h:h,kind,mw,mh};
+  if(validate(m,[])){failed.add(m.id);continue}
+  proposed.set(m.id,m)
+ }
+ // Validate swaps together. Re-check after fallback positions are restored.
+ let moved=[];
+ for(;;){
+   moved=original.map(m=>proposed.get(m.id)||{...m});
+   const conflicts=moved.filter(m=>proposed.has(m.id)&&validate(m,moved));
+   if(!conflicts.length)break;
+   for(const m of conflicts){proposed.delete(m.id);failed.add(m.id)}
+ }
+ const kept=proposed.size;
+ for(const m of moved)if(failed.has(m.id)){
+   const [,,,,kind,mw,mh]=previous[m.id];
+   const t={...m,kind,mw,mh};
+   if(kind&&!validate(t,moved))Object.assign(m,t);
+ }
+ return {moved,kept,failed:[...failed]};
+}
 let list=original.map(m=>({...m}));
+let migration='';
 try{
  const data=JSON.parse(localStorage.getItem(storeKey));
  if(data){
   const candidate=original.map(m=>{const item={...m};if(Array.isArray(data[m.id]))fields.forEach((f,i)=>item[f]=data[m.id][i]);return item});
   if(candidate.every(m=>!validate(m,candidate)))list=candidate;
+  else migration='此版记录与图框不符，当前显示默认方案。';
+ }else{
+  const previous=JSON.parse(localStorage.getItem('songdeng-grid-1'));
+  if(previous){
+   const {moved,kept,failed}=migrate(previous);
+   list=moved;
+   if(kept||failed.length)migration='旧版记录已保留，沿用 '+kept+' 项调整。'+(failed.length?'请在新图上复核 '+failed.join('、')+'。':'')
+  }
  }
-}catch{}
+}catch{migration='本次未读取到已保存的图纸。'}
+if(migration)$('save').textContent=migration;
+
 const history=[];
 function save(){
  $('undo').disabled=!history.length;
@@ -55,7 +102,7 @@ const unit=100,pad=48;
 const colors={build:['#f9e3bd','#a26835'],mark:['#c7ddd1','#3c7869'],green:['#dae8bd','#6f8b4d']};
 const rect=(x,y,w,h,fill,extra='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" '+extra+'/>';
 const label=(x,y,msg,size,fill='#234d45',weight=600)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" font-size="'+size+'" font-weight="'+weight+'" fill="'+fill+'">'+msg+'</text>';
-const art=(key,x,y,w,h)=>'<use href="#bay-'+key+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
+const art=(key,x,y,w,h)=>'<use xlink:href="#bay-'+key+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>';
 function symbol(m,small,exporting){
  const w=m.w*unit,h=m.h*unit,chosen=m===selected&&!exporting;
  const [bg,edge]=colors[m.type],shade=chosen?'#fff2cb':bg;
@@ -92,15 +139,15 @@ function symbol(m,small,exporting){
  }
  return '<g transform="translate('+x+' '+y+')" data-piece="'+m.id+'" class="g-piece" role="button" aria-label="'+m.name+'，全图 '+range(m)+'，预留 '+m.w+' 乘 '+m.h+' 格"><title>'+m.name+' · '+range(m)+' · 预留 '+m.w+' × '+m.h+' 格</title>'+box+rect(5,5,w-10,h-10,'url(#bay-mesh)')+inner+icons+'</g>';
 }
-// All existing objects and the two cross streets retain their world positions.
+// Only the reference plan aligns the door with the four shaded cells.
 let course=0;
 const courseText={
- 0:'从上往下看，先是岸边草带，再是四宫格、横路和门庭。',
- 1:'D1、E1 对应 O6、P6。中轴约一排草地，两端岸线待核。',
- 2:'D2–E3 对应 O7–P8。上方四格已铺，保留蓝白棋盘。',
- 4:'D4、E4 对应 O9、P9。双柱间留横路，别把两块地板连起来。',
- 5:'D5–E6 对应 O10–P11。小院行号顺延，门仍在原位。',
- 7:'D7、E7 对应 O12、P12。先留门前横路，往桥口的地面待核。'
+ 0:'第一排五格建议留草，家园之门位于 S20–T21。',
+ 1:'B1–F1 对应 Q16–U16，共 5 格。A1、G1、H1 在轮廓外。',
+ 2:'D2–E3 对应 S17–T18，保留蓝白棋盘上方四格。',
+ 4:'D4、E4 对应 S19、T19，保留双柱间横路。',
+ 5:'D5–E6 是家园之门，对应全图 S20–T21。',
+ 7:'D7、E7 对应 S22、T22。沿中轴向南，到第 25 行东折入南廊。'
 };
 function gateSelected(){return scope===0 && selected===list[0]}
 function defaultGate(){return ['x','y','w','h'].every(k=>list[0][k]===original[0][k])}
@@ -110,7 +157,8 @@ function courseLayer(){
  const stage=activeCourse();
  let s='<g pointer-events="none">';
  for(const [row,tag] of [[1,'留草'],[2,'已铺'],[3,'已铺'],[4,'横路'],[7,'横路']]){
-   for(const col of [3,4]){
+   for(const col of (row===1?[1,2,3,4,5]:[3,4])){
+     if(list.some(m=>m.z===0&&col+regions[0].x>=m.x&&col+regions[0].x<m.x+m.w&&row-1+regions[0].y>=m.y&&row-1+regions[0].y<m.y+m.h))continue;
      const x=col*unit,y=(row-1)*unit;
      const color=row===1?'#164b34':row===2||row===3?'#17465c':'#784723';
      s+=label(x+50,y+46,addr(col,row-1),28,color,700);
@@ -119,7 +167,7 @@ function courseLayer(){
  }
  if(stage){
    const deep=stage===2||stage===5?2:1;
-   s+=rect(303,(stage-1)*unit+3,194,deep*unit-6,'none','stroke="#bc5318" stroke-width="7" rx="8"');
+   s+=rect(stage===1?103:303,(stage-1)*unit+3,stage===1?494:194,deep*unit-6,'none','stroke="#bc5318" stroke-width="7" rx="8"');
  }
  return s+'</g>';
 }
@@ -127,69 +175,73 @@ function drawing(exporting=false){
  const r=region(),w=r.w*unit,h=r.h*unit,small=!exporting&&r.w/zoom>15;
  const ww=w+2*pad,hh=h+2*pad,band=exporting?Math.max(94,ww*.046):0;
  const labels=exporting?label(ww/2,band*.38,'松灯湾   /   '+r.name+'   ·   施工预留图',band*.31,'#174e42',700)+
- label(ww/2,band*.78,scope===0?'上、左为小院坐标，下、右为全图坐标。第 1 排是岸边参考，暂不计作可建面积。':'全图坐标  ·  每大格按一格地皮预留  ·  建筑实际占地需试放',band*.17)+
- label(ww/2,hh+band*1.4,scope===0 && defaultGate()?'门庭铺地 · '+courseText[activeCourse()]:'图框为设计范围。棕色虚线是通道，青色虚框仅在录入底座后显示。',band*.18)+
- label(ww/2,hh+band*1.75,'详细尺寸与依据见坐标清单    /    '+r.w+' × '+r.h+' 格图框',band*.16):'';
- let out='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+ww+' '+(hh+2*band)+'" width="'+ww+'" height="'+(hh+2*band)+'" font-family="Noto Sans CJK SC,Microsoft YaHei,PingFang SC,sans-serif">'+window.BaySymbols+
+ label(ww/2,band*.78,scope===-1?'14 级地形   /   上方按原图数列，下方读字母列号   /   827 格，含家园之门 4 格':scope===0?'上、左读区内坐标，下、右读全图坐标。小院范围 P16–W24，轮廓内 69 格。':'上、左读区内坐标，下、右读全图坐标。设施位置为规划建议。',band*.17)+
+ label(ww/2,hh+band*1.4,scope===0 && defaultGate()?'门庭铺地 · '+courseText[activeCourse()]:scope===-1?'X29 为侧台唯一连接格，保留通行。家园之门 S20–T21 与小院 D5–E6 对齐。':'分区和地标位置为规划建议，实际占地需在游戏中核对。',band*.18)+
+ label(ww/2,hh+band*1.75,'地形参考   十七里《家园地图》    /    '+r.w+' × '+r.h+' 格图框',band*.16):'';
+ let out='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+ww+' '+(hh+2*band)+'" width="'+ww+'" height="'+(hh+2*band)+'" font-family="Noto Sans CJK SC,Microsoft YaHei,PingFang SC,sans-serif">'+window.BaySymbols+
  '<defs><pattern id="bay-north" width="19" height="19" patternUnits="userSpaceOnUse"><rect width="19" height="19" fill="#eef0e8"/><path d="M0 19L19 0M-2 2L2 -2M17 21L21 17" stroke="#cbd5c9" stroke-width="2"/></pattern>'+
  '<pattern id="bay-check" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#f6f7ee"/><path d="M25 0L50 25 25 50 0 25Z" fill="#b6d4df"/></pattern>'+
  '<pattern id="bay-mesh"  width="100" height="100" patternUnits="userSpaceOnUse">'+(fine&&!small?'<path d="M25 0V100M50 0V100M75 0V100M0 25H100M0 50H100M0 75H100" stroke="#657b73" stroke-opacity=".26" stroke-width="1"/>':'')+
  '<path d="M0 100V0H100" stroke="#47675e" stroke-opacity=".60" fill="none" stroke-width="2.6"/></pattern>'+
- '<pattern id="bay-water" width="116" height="100" patternUnits="userSpaceOnUse"><rect width="116" height="100" fill="#cde5e4"/><path d="M17 28q8 7 16 0t16 0M66 79q8 7 16 0t16 0" fill="none" stroke="#a1cecb" stroke-width="3"/></pattern></defs>'+
+ '<pattern id="bay-water" width="25" height="25" patternUnits="userSpaceOnUse"><rect width="25" height="25" fill="#edf2eb"/><circle cx="12.5" cy="12.5" r="2.9" fill="#becfc4"/></pattern></defs>'+
  rect(0,0,ww,hh+2*band,'#fbfaf1')+labels+'<g transform="translate('+pad+' '+(pad+band)+')">'+rect(0,0,w,h,'url(#bay-water)');
  const fs=small?35:r.w>11?30:23;
  for(let x=0;x<r.w;x++){
    const hot=x+r.x>=selected.x&&x+r.x<selected.x+selected.w&&!exporting;
    if(hot)out+=rect(x*100,-46,100,44,'#f6dfb5');
-   out+=label(x*100+50,-24+fs*.34,col(scope===0?x:x+r.x),fs,hot?'#943a18':'#375d55',700);
+   out+=label(x*100+50,-24+fs*.34,scope===-1?x+1:col(x),fs,hot?'#943a18':'#375d55',700);
    out+=label(x*100+50,h+24+fs*.34,col(x+r.x),fs,'#59796d');
  }
  for(let y=0;y<r.h;y++){
    const hot=y+r.y>=selected.y&&y+r.y<selected.y+selected.h&&!exporting;
    if(hot)out+=rect(-47,y*100,45,100,'#f6dfb5');
-   out+=label(-24,y*100+50+fs*.33,scope===0?y+1:y+r.y+1,fs,hot?'#943a18':'#375d55',700);
+   out+=label(-24,y*100+50+fs*.33,y+1,fs,hot?'#943a18':'#375d55',700);
    out+=label(w+24,y*100+50+fs*.33,y+r.y+1,fs,'#59796d');
  }
+ const yard=regions[0], inside=(a,b)=>a>=0&&a<W&&b>=0&&b<H&&cells[b][a]>=0&&(scope<0||cells[b][a]===scope);
+ const pole=(a,b)=>a>=yard.x+3&&a<=yard.x+4&&b>=yard.y&&b<yard.y+yard.h;
+ const connector=(a,b)=>a===23&&b===28;
+ const dashed=(a,b)=>inside(a,b)&&paths.has(b*W+a)&&!(pole(a,b)&&[1,2,7,8].includes(b-yard.y));
+ let edge='',boundary='',island='';
  for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){
-   const yy=y+r.y,xx=x+r.x,z=cells[yy][xx],key=yy*W+xx;
-   if((scope===0 || scope===-1) && isBank(xx,yy)){
-     const center=xx===14||xx===15;
-     out+=rect(x*100,y*100,100,100,center?'#c3dda3':'url(#bay-north)');
-     if(scope===0 && (xx===12 || xx===17))out+=label(x*100+50,y*100+57,'岸线待核',19,'#536957');
+   const v=y+r.y,u=x+r.x,z=cells[v][u],key=v*W+u;
+   const a=x*unit,b=y*unit;
+   if(!inside(u,v)){
+     if(scope===0&&y===0)out+=rect(a,b,100,100,'url(#bay-north)')+label(a+50,b+58,'界外',22,'#647e75');
      continue;
    }
-   if(z<0||(scope>=0&&z!==scope))continue;
-   const path=paths.has(key),color=bridges.has(key)?'#dbaa76':path?'#fffbee':regions[z].color;
-   const rear=(xx===14||xx===15) && (yy===6||yy===7);
-   const cross=scope===0 && (yy===8||yy===11) && (xx===14||xx===15);
-   out+=rect(x*100,y*100,100,100,rear?'url(#bay-check)':cross?'#f2e2c4':color);
-   if(cross)continue;
-   if(path){
-     const center=[x*100+50,y*100+50];
-     // Wide facings are clear aprons. Only mark the centre line of through routes.
-     if((xx===14||xx===15)&&(yy===6||yy===7))continue;
-     if((xx===14||xx===15)&&yy>=12&&yy<22&&yy!==18)continue;
-     for(let [dx,dy] of [[-1,0],[0,-1],[1,0],[0,1]])if(paths.has((yy+dy)*W+xx+dx)&&!([14,15].includes(xx+dx)&&([6,7].includes(yy+dy)||(yy+dy>=12&&yy+dy<22&&yy+dy!==18))))
-      out+='<path d="M'+center.join(' ')+'l'+(dx*50)+' '+(dy*50)+'" stroke="#b68b50" stroke-width="'+(small?11:4.4)+'" stroke-dasharray="10 8" fill="none"/>';
+   const path=paths.has(key),rear=pole(u,v)&&[1,2].includes(v-yard.y);
+   const bank=z===0&&v===yard.y;
+   const cross=scope===0&&pole(u,v)&&[3,6].includes(v-yard.y);
+   const f=connector(u,v)?'#ffd890':pole(u,v)&&[4,5].includes(v-yard.y)?'#d1d2cf':rear?'url(#bay-check)':cross?'#f2e2c4':path?'#fffbee':bank?'#c3dda3':regions[z].color;
+   out+=rect(a,b,100,100,f);
+   for(const [dx,dy,cmd] of [[-1,0,'M'+a+' '+b+'v100'],[0,-1,'M'+a+' '+b+'h100'],[1,0,'M'+(a+100)+' '+b+'v100'],[0,1,'M'+a+' '+(b+100)+'h100']]){
+     if(!inside(u+dx,v+dy))edge+=cmd;
+     else if((dx>0||dy>0)&&cells[v+dy][u+dx]!==z)boundary+=cmd;
+     if(!cross&&dashed(u,v)&&dashed(u+dx,v+dy))out+='<path d="M'+(a+50)+' '+(b+50)+'l'+(dx*50)+' '+(dy*50)+'" stroke="#b68b50" stroke-width="'+(small?11:5)+'" stroke-dasharray="10 8" fill="none"/>';
+   }
+   if(connector(u,v)){
+     island+=rect(a+4,b+4,92,92,'#fbd58a','rx="11" stroke="#984f1d" stroke-width="5"')+label(a+50,b+62,'X29',35,'#753d13',700);
    }
  }
- if([0,3,-1].includes(scope)){
-   const start=scope===3?14:scope===0?12:11.5,stop=scope===0?14:18.5;
-   out+='<path d="M'+((15-r.x)*100)+' '+((start-r.y)*100)+'V'+((stop-r.y)*100)+'" stroke="#b68b50" stroke-width="'+(small?10:5)+'" stroke-dasharray="12 9"/>';
+ if(scope===0||scope===-1){
+   const a=(yard.x+4-r.x)*100,b=(yard.y+7-r.y)*100;
+   const clear=[-1,0].every(dx=>[7,8].every(dy=>paths.has((yard.y+dy)*W+yard.x+4+dx)));
+   if(clear)out+='<path d="M'+a+' '+b+'v'+(scope<0?250:200)+'" stroke="#b68b50" stroke-width="'+(small?10:5)+'" stroke-dasharray="12 9"/>';
  }
  out+=rect(0,0,w,h,'url(#bay-mesh)','stroke="#77978a" stroke-width="1.8"');
+ out+='<path d="'+edge+'" fill="none" stroke="#245448" stroke-width="'+(small?9:4.8)+'" stroke-linecap="square"/>';
+ if(boundary)out+='<path d="'+boundary+'" fill="none" stroke="#4b775c" stroke-width="'+(small?6:3.5)+'" stroke-dasharray="20 10"/>';
+ out+=island;
  for(const m of visible())out+=symbol(m,small,exporting);
  out+=courseLayer();
- if(exporting&&scope===-1){
-   for(const [i,x,y] of [[0,15,4.4],[1,5.5,5.25],[2,28,14.72],[3,17.15,15.25],[4,18.12,27.69],[5,5.5,15.25]]){
-     out+='<g transform="translate('+x*100+' '+y*100+')">'+rect(-163,-36,326,72,'#204b42','rx="30" stroke="#fdf8ea" stroke-width="4"')+label(0,16,regions[i].name,43,'#fff9e8',600)+'</g>';
+ if((exporting||small)&&scope===-1){
+   const bw=small?445:342,bh=small?78:76;
+   for(const [i,x,y] of [[0,19,13.4],[1,7.2,3],[2,28,2.5],[3,19.5,32.5],[4,23.5,40.4],[5,11,40.4]]){
+     out+='<g data-area="'+i+'" class="g-piece" role="button" aria-label="'+regions[i].name+'" transform="translate('+x*100+' '+y*100+')">'+rect(-bw/2,-bh/2,bw,bh,'#1e5042','rx="'+(bh*.45)+'" stroke="#fcf7e8" stroke-width="4"')+label(0,bh*.24,regions[i].name,small?58:44,'#fff9e8',600)+'</g>';
    }
  }
- if(small&&scope===-1){
-   for(const [i,x,y] of [[0,14.9,11.55],[1,5.6,8.5],[2,27,11.5],[3,15.3,18],[4,17.9,27.61],[5,5.4,23.8]]){
-     out+='<g data-area="'+i+'" class="g-piece" transform="translate('+x*100+' '+y*100+')">'+rect(-234,-51,468,102,'#153f38ef','rx="43" stroke="#fcf7e8" stroke-width="5"')+label(0,23,regions[i].name,67,'#fff9e8',600)+'</g>';
-   }
- }
+
  return out+'</g></svg>';
 }
 function download(blob,name){
@@ -212,8 +264,8 @@ $('print').onclick=()=>{
  source.src=url;
 };
 $('csv').onclick=()=>{
- const rows=[['分区','编号','名称','全图起止','区内起止','距家园之门左上','预留宽(地皮)','预留深(地皮)','预留面积(地皮)','底座宽(地皮)','底座深(地皮)','底座依据','施工要点']];
- for(const m of visible())rows.push([regions[m.z].name,m.id,m.name,range(m),range(m,regions[m.z]),offset(m,list[0]),m.w,m.h,m.w*m.h,m.key==='empty'?'':m.mw??'',m.key==='empty'?'':m.mh??'',m.key==='empty'?'无需底座':['待核实','个人实测','截图估测'][m.kind],m.tip]);
+ const rows=[['分区','编号','名称','全图起止','原图起列','原图起行','原图末列','原图末行','区内起止','距家园之门左上','预留宽(地皮)','预留深(地皮)','预留面积(地皮)','底座宽(地皮)','底座深(地皮)','底座依据','施工要点']];
+ for(const m of visible())rows.push([regions[m.z].name,m.id,m.name,range(m),m.x+1,m.y+1,m.x+m.w,m.y+m.h,range(m,regions[m.z]),offset(m,list[0]),m.w,m.h,m.w*m.h,m.key==='empty'?'':m.mw??'',m.key==='empty'?'':m.mh??'',m.key==='empty'?'无需底座':['待核实','个人实测','截图估测'][m.kind],m.tip]);
  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
  download(new Blob(['\ufeff',csv],{type:'text/csv;charset=utf-8'}),region().name+'_坐标清单.csv')
 };
@@ -247,15 +299,15 @@ $('tabs').innerHTML=[all,...regions].map(r=>'<button data-tab="'+r.i+'">'+r.name
 $('tabs').onclick=e=>{const t=e.target.closest('[data-tab]');if(t)show(+t.dataset.tab)};
 function details(){
  $('choose').value=selected.id;
- const rNote=region().note||'全图采用统一坐标。点分区名进入详图，或放大查看每座建筑。蓝色为水域或未绘范围。';
- $('area-note').textContent=gateSelected() && defaultGate()?'上方和左侧读小院坐标，下方和右侧读全图坐标。双柱横路在第 4 排，门前横路在第 7 排。':rNote;
+ const rNote=region().note||'上方 1–38 对应原图列号，下方 A–AL 便于录入。轮廓内 827 格。橙色 X29 是侧台唯一连接格。';
+ $('area-note').textContent=gateSelected() && defaultGate()?'家园之门位于 S20–T21。第 1 排有 5 格，建议留草。双柱横路在小院第 4 排，门前横路在第 7 排。':rNote;
  const m=selected,r=regions[m.z];
  const desc=[
-  ['全图坐标',range(m)],['区内坐标',range(m,r)],
+  ['全图坐标',range(m)],['原图起点','第 '+(m.x+1)+' 列，第 '+(m.y+1)+' 行'],['区内坐标',range(m,r)],
   ['规划预留',m.w+' × '+m.h+' 格 · 共 '+m.w*m.h+' 格'],
   ['底座尺寸',measure(m)],['从门左上量',offset(m,list[0])]
  ];
- for(const action of ['measure','edit'])$(action).hidden=m.key==='empty';
+ for(const action of ['measure','edit'])$(action).hidden=m.key==='empty'||m.id==='A01';
  $('focus').innerHTML='<div class="g-heading"><span>'+m.id+'</span><h3>'+m.name+'</h3></div><dl>'+desc.map(d=>'<div><dt>'+d[0]+'</dt><dd>'+d[1]+'</dd></div>').join('')+'</dl><p>'+m.tip+'</p>';
  for(const t of $('rows').querySelectorAll('tr'))t.classList.toggle('g-sel',t.dataset.id===m.id);
  $('notice').textContent='';
@@ -314,7 +366,7 @@ paper.onpointermove=e=>{
  const y=Math.floor((e.clientY-b.top)/b.height*(r.h+.96)-.48)+r.y;
  if(x<r.x||y<r.y||x>=r.x+r.w||y>=r.y+r.h)return;
  const j=cells[y][x];
- $('readout').textContent=(scope===0?addr(x-r.x,y-r.y)+' / ':'')+addr(x,y)+' · '+(isBank(x,y)?'岸边待核':j<0||(scope!==-1&&j!==scope)?'图外':paths.has(y*W+x)?'留路':regions[j].name)
+ $('readout').textContent=(scope!==-1?addr(x-r.x,y-r.y)+' / ':'')+addr(x,y)+' · '+(x+1)+' 列 '+(y+1)+' 行 · '+(j<0||(scope!==-1&&j!==scope)?'区外':x===23&&y===28?'侧台唯一连接格':paths.has(y*W+x)?'留路':regions[j].name)
 };
 $('rows').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;
  const m=list.find(v=>v.id===tr.dataset.id);show(m.z,m.id);$('work').scrollIntoView({block:'start'})
@@ -322,10 +374,10 @@ $('rows').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;
 $('fine').onchange=()=>{fine=$('fine').checked;draw()};
 $('more').onclick=()=>{$('basis').open=true;$('basis').scrollIntoView({block:'center'})};
 $('proof').innerHTML='<figure class="g-evidence"><figcaption>门前横向铺地 · 8 格</figcaption><div><span>左院 2</span><span>路 1</span><span>门庭 2</span><span>路 1</span><span>右院 2</span></div><p>对照<a href="https://img2-tc.tapimg.com/moment/etag/FqtiA3Ep2hoJC0iMdaNZBl2FESPx_20261205113042.jpg" target="_blank" rel="noopener">玩家实拍右上角小地图</a>，三组铺地与两条间隔约为 2∶1∶2∶1∶2。以一段路宽作一格，合计八格。图纸采用相同比例，纵深按设计预留。</p></figure>'+
- '<p><b>先对方向。</b> 电话摆在家园之门右边，仓库在右上。小院上、左读区内坐标，下、右读全图坐标。其余图框标全图坐标，各分区的区内坐标从 A1 起算。起止两格都算在内，距离按两个预留框的左上角计算。</p>'+
+ '<p><b>先对方向。</b> 电话摆在家园之门右边，仓库在右上。全岛图上方为原图数字列，下方为字母列。各分区图上、左读区内坐标，下、右读全图坐标。起止两格都算在内，距离按两个预留框的左上角计算。</p>'+
  '<p><b>再量底座。</b> 先铺一段卵石地板，打开游戏设置中的「建造范围及辅助线预览」。看摆放框与接缝的位置，量出宽、深并在「调整摆位」中选择个人实测。也可点「截图量格」，圈定已知铺地区域的四角，再取底座两角。截图仅在本机处理。青色虚框按底座尺寸居中绘制。</p>'+
  '<p><b>区分三种线。</b> 大格用作铺地预留。菱形纹理不代表地皮数量。<a href="https://img2-tc.tapimg.com/moment/etag/FmsNIv931Eu3-kmE1ZzvP6aeyfnH_20261205161251.png" target="_blank" rel="noopener">厨房实拍</a>可见六锅分两排，无法据外观确定单锅碰撞范围。细线把边长四等分，方便读小数，参照<a href="https://www.huya.com/video/play/1134629568.html" target="_blank" rel="noopener">树苗摆放实录约 00:20</a>。实际吸附步长和碰撞范围仍需游戏试放。农田九点代表<a href="https://www.taptap.cn/moment/873619894082470192" target="_blank" rel="noopener">种植坑</a>，<a href="https://bbs.4399.cn/thread-view-tid-44067266" target="_blank" rel="noopener">开发者访谈</a>将耕地和建造网格分开列出。</p>'+
- '<p><b>边界与面积。</b> 36 × 29 是总图画布，小院用 8 × 9 图框，原八排整体顺延一排。北侧草带在中轴附近约一排深，斜线为待核范围。岸边整排不计入可施工面积。全岛边界和逐建筑碰撞框缺少完整实测。<a href="https://www.bilibili.com/video/BV1ZbCAzwEaQ/?t=159" target="_blank" rel="noopener">九星桥南实录约 02:39</a>中段横向约 9 个白格，只供该排参考。四、十五星新增地块待定位，八、十星方向为推定。岸线、水体和连接路按设计简化。木桥沿用原方案，从广场向左接入，若实机桥口在温泉上方则以实际入口为准。通道只表示留空，不计入铺地材料。</p>';
+ '<p><b>边界与面积。</b> 依据十七里《家园地图》逐行重绘，38 × 42 为全图画布。轮廓内有 823 格白地和 4 格家园之门，共 827 格。按水平或垂直接边统计，主地块 659 格，西北 33 格、东北 29 格、西南 78 格、东南 28 格。灰色四格 S20–T21 是家园之门。小院 P16–W24 有地 69 格，首排仅 Q16–U16 有地，建议留草。X29 是南部侧台唯一连接格，建议留空。实际通行、可建面积、地标位置及逐级解锁顺序需在游戏中核对。</p>';
 function jumpToGrid(){openGrid(zone)}
 function historyHash(key){try{window.history.replaceState(null,'','#'+key)}catch{}}
 document.getElementById('goGrid').onclick=jumpToGrid;
@@ -341,7 +393,7 @@ function fill(m){
 function edit(m){
  $('form-title').textContent=selected.name+' · 调整摆位';
  const r=regions[selected.z];
- $('form-hint').textContent=r.name+'的全图范围为 '+range(r)+'。'+(r.i===0?'第 6 行为岸边参考。请按图右、下的全图坐标填写左上角。':'位置按左上角的全图坐标填写。');
+ $('form-hint').textContent=r.name+'的全图范围为 '+range(r)+'。'+(r.i===0?'首排仅 Q16–U16 有地。按右、下全图坐标填左上角，如 S20 或 19,20。':'按右、下全图坐标填左上角，可输入字母坐标或“列号，行号”。');
  fill(m);$('dialog').showModal();
 }
 $('edit').onclick=()=>edit(selected);$('cancel').onclick=()=>$('dialog').close();
@@ -350,7 +402,7 @@ $('measure').onclick=()=>window.BayRuler.open(selected.name,(mw,mh)=>edit({...se
 $('kind').onchange=setKind;
 $('form').onsubmit=e=>{
  e.preventDefault();
- const pos=parseCell($('start').value);if(!pos){$('err').textContent='请输入全图左上角坐标，例如 L8。';return}
+ const pos=parseCell($('start').value);if(!pos){$('err').textContent='请填左上角全图坐标，如 S20 或 19,20。';return}
  const kind=+$('kind').value;
  const candidate={...selected,x:pos[0],y:pos[1],w:+$('w').value,h:+$('h').value,kind,mw:kind?+$('mw').value:null,mh:kind?+$('mh').value:null};
  const problem=validate(candidate,list);if(problem){$('err').textContent=problem;return}

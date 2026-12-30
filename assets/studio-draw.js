@@ -34,18 +34,19 @@ function draw(z,list,paint={},opt={}){
  for(let i=0;i<r.h;i++)axis+=label(-20,47+80*i,i+1,19)+label(w+20,46+80*i,r.y+i+1,16,'#707f72');
  for(let y=0;y<r.h;y++)for(let x=0;x<r.w;x++){
    const f=floor(z,x,y,paint),a=x*80,b=y*80;
-   if(!f){tiles+=rect(a,b,80,80,z?'#e0edeb':'#c4d8b2')+rect(a,b,80,80,pattern('bank'));continue}
+   if(!f){tiles+=rect(a,b,80,80,'#deece9')+rect(a,b,80,80,pattern('bank'));continue}
    tiles+=rect(a,b,80,80,f==='grass'?((x+y)%2?'#dbe6c5':'#e1eacd'):pattern(f));
    if(opt.grid!==false)tiles+=rect(a,b,80,80,pattern('mini'))+rect(a,b,80,80,pattern('mid'));
    tiles+=rect(a,b,80,80,'none','stroke="#456454" stroke-opacity=".65" stroke-width="1.35"');
  }
  const chip=(x,y,t,bg='#fffaf0',fg='#285142',n=16,len=t.length*n+20)=>rect(x-len/2,y-14,len,27,bg,'rx="8" opacity=".96"')+label(x,y+6,t,n,fg);
+ if(z===3)tiles+=chip((23-r.x)*80+40,(28-r.y)*80+40,'X29 留路','#984e22','white',14,76);
  if(z===0){
-  tiles+=chip(320,40,'岸边草带  ·  第一排待核','#f8f8e8','#436456',17,222);
+  if(!list.some(m=>m.y<8)&&!Object.keys(paint).some(k=>k.endsWith(',0')))tiles+=chip(280,40,'B1–F1  ·  草带 5 格','#f8f8e8','#436456',17,200);
   if(opt.lanes!==false){
    for(const [x,y,b,d] of lanes)tiles+=rect(x*10,y*10,b*10,d*10,'#fffae6','fill-opacity=".43" stroke="#966c35" stroke-width="1.4" stroke-dasharray="7 6"');
    tiles+='<path d="M320 80V720" stroke="#194b4b" stroke-width="2" stroke-dasharray="8 6" opacity=".68"/>';
-   tiles+=chip(320,280,'双柱横路','#785636','#fff9e9')+chip(320,520,'门前横路','#785636','#fff9e9')+chip(320,670,'↓ 桥口','#2a554a','#fff9e9',15,68);
+   tiles+=chip(320,280,'双柱横路','#785636','#fff9e9')+chip(320,520,'门前横路','#785636','#fff9e9')+chip(320,670,'向南','#2a554a','#fff9e9',15,68);
   }
   if(!list.some(m=>m.key!=='carpet'&&window.BayStudio.intersects(m,{x:56,y:32,w:8,h:8})))tiles+=rect(566,326,68,68,'#fffdf0','rx="9" fill-opacity=".53" stroke="#628371" stroke-width="2" stroke-dasharray="5 4"')+label(600,356,'H5',17)+label(600,377,'留空',15);
  }
@@ -57,7 +58,7 @@ function draw(z,list,paint={},opt={}){
   const warn=road(z,m),quiet=opt.stage!==undefined&&m.stage>opt.stage;
   layer+='<g opacity="'+(quiet?(active?'.52':'.15'):'1')+'" data-m="'+esc(m.id)+'" transform="translate('+m.x*10+' '+m.y*10+')" style="touch-action:none;cursor:'+(m.lock?'default':'grab')+'"><title>'+esc(name+'  '+loc(z,m)+'  '+dims(m)+' 格')+'</title>';
   layer+=rect(0,0,mw,mh,active?'#fff5c4':'#fffcf0','fill-opacity="'+(active?'.9':'.43')+'" stroke="'+(active?'#b74d18':warn?'#b44625':'#315143')+'" stroke-opacity="'+(active||warn?1:.65)+'" stroke-width="'+(active?3:1.2)+'" rx="2"');
-  layer+='<g transform="translate('+mw/2+' '+mh/2+') rotate('+90*m.rot+')" pointer-events="none">'+symbol(m.key,-a/2,-b/2,a,b)+'</g>';
+  layer+='<g transform="translate('+mw/2+' '+mh/2+') rotate('+90*m.rot+')" pointer-events="none">'+(m.key==='gate'?symbol('gate',-a*.39,-b*.39,a*.78,b*.78):symbol(m.key,-a/2,-b/2,a,b))+'</g>';
   if(m.lock)layer+='<circle cx="2" cy="2" r="6" fill="#254c44" stroke="white" stroke-width="1.8"/>';
   layer+='</g>';
   if(active)top+=rect(m.x*10-4,m.y*10-4,mw+8,mh+8,'none','stroke="#ae4b1c" stroke-width="2" rx="5"');
@@ -83,7 +84,7 @@ function draw(z,list,paint={},opt={}){
      if(i%2===0)legend+=rect(xx-5,y-18,sw-18,row,'#eef1e7');
      legend+=symbol(m.key,xx,y-16,20,20)+label(xx+28,y,n.slice(0,8),14,'#244a3e','start')+label(xx+202,y,loc(z,m).split('–')[0]+' + '+dec(m.x%8)+','+dec(m.y%8),14)+label(xx+318,y,dec(m.w)+' × '+dec(m.h),14,fillColors[m.stage]);
    });
-   board=legend+'<g transform="translate(12 102)">'+board+'</g>'+label(28,height-48,'偏移从起格左上角向右、向下计数。偏移和宽深都以小格计。尺寸为设计建议，按游戏摆放预览复核。',16,'#374f42','start')+label(28,height-21,'图框与铺地用于对齐。岸边斜线区待核，移动能力和解锁条件以游戏为准。',15,'#526b60','start',400)
+   board=legend+'<g transform="translate(12 102)">'+board+'</g>'+label(28,height-48,'偏移从起格左上角向右、向下计数。偏移和宽深都以小格计。尺寸为设计建议，按游戏摆放预览复核。',16,'#374f42','start')+label(28,height-21,'地形参考十七里《家园地图》。斜线在本区之外。家园之门为 S20–T21，对应小院 D5–E6。',15,'#526b60','start',400)
  }
  return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+r.name+'精细摆位图" font-family="Noto Sans CJK SC,Microsoft YaHei,PingFang SC,sans-serif">'+defs+board+'</svg>'
 }

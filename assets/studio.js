@@ -4,15 +4,70 @@ const $=k=>document.getElementById('s-'+k);
 const {catalog,groups,stages,plans,create,seed,invalid,hasFront,access,road,nearest,loc,dims,dec,intersects}=window.BayStudio;
 const {draw,badge,esc,floors,floor}=window.BayDrawing;
 const {regions}=window.BayPlan;
-const page=new URLSearchParams(location.search),keys=Object.values(catalog).filter(c=>c.custom);
-const source=['方案试排','手动调整','截图估测'], stepNames=['向下','向左','向上','向右'];
+const page=new URLSearchParams(location.search),keys=Object.values(catalog).filter(c=>c.custom&&c.key!=='gate');
+const source=['方案试排','手动调整','截图估测','门区定位'], stepNames=['向下','向左','向上','向右'];
 const option=(v,t)=>'<option value="'+esc(v)+'">'+esc(t)+'</option>';
 const chips=(a,i)=>a.map((t,j)=>'<button data-i="'+j+'" aria-pressed="'+(j===i)+'">'+esc(t)+'</button>').join('');
 const counts=a=>Object.entries(a).map(([k,v])=>esc(k)+' × '+v).join('、');
 const sum=(o,k,n=1)=>{o[k]=(o[k]||0)+n};
 let level=3;
 let z=/^[1-6]$/.test(page.get('plan'))?Number(page.get('plan'))-1:0,p=0,group=0,zoom=1,brush='',id='',drag=null,doc,stack=[];
-const key=()=>'songdeng-studio-v1-'+z+'-'+(z?0:p);
+const key=(i=z,j=p)=>'songdeng-studio-'+(i?'14-v1':'14-gate-v1')+'-'+i+'-'+(i?0:j);
+const cache=new Map();
+let focusCell=null;
+function read(i,j){
+ const k=key(i,j);
+ if(cache.has(k))return cache.get(k);
+ let fallback={list:seed(i,i?0:j),paint:{}};
+ const valid=(m,a)=>Object.hasOwn(catalog,m.key)&&/^[A-Za-z0-9_-]+$/.test(m.id)&&Number.isInteger(m.rot)&&m.rot>=0&&m.rot<4&&Number.isInteger(m.stage)&&m.stage>=0&&m.stage<4&&typeof m.note==='string'&&!invalid(i,m,a);
+ try{
+   const active=JSON.parse(localStorage.getItem(k));
+   if(active&&Array.isArray(active.list)&&active.paint&&active.list.every(m=>valid(m,active.list))&&Object.values(active.paint).every(v=>Object.hasOwn(floors,v)))return active;
+   if(i===0){
+     // Leave the previous layout intact. Move only items that touch the newly reserved gate.
+     const old=JSON.parse(localStorage.getItem('songdeng-studio-v1-0-'+j));
+     if(Array.isArray(old?.list)&&old.paint&&Object.values(old.paint).every(v=>Object.hasOwn(floors,v))){
+       const baseline=fallback.list, a=[baseline[0]], displaced=[];
+       for(const m of old.list){
+         if(m.key==='gate'||m.id==='A01')continue;
+         if(valid(m,a))a.push(m);else displaced.push(m);
+       }
+       for(const m of displaced){
+         const target=baseline.find(q=>q.id===m.id&&q.key===m.key);
+         if(!Object.hasOwn(catalog,m.key))continue;
+         const dest=nearest(0,m,a,target?.x??m.x,target?.y??m.y,j!==3);
+         if(dest&&valid(dest,a))a.push(dest);
+       }
+       fallback={list:a,paint:old.paint,rebased:true};
+     }
+   }else{
+     const old=JSON.parse(localStorage.getItem('songdeng-studio-v1-'+i+'-0'));
+     if(old&&Array.isArray(old.list)){
+       const {items,previousRegions}=window.BayPlan;
+       const migrated=[],baseline=fallback.list;
+       for(const m of old.list){
+         const ref=items.find(o=>o.z===i&&o.id===m.id.split('-')[0]);
+         const n={...m};
+         if(ref){
+           n.x+=(ref.x-regions[i].x-ref.prevX+previousRegions[i][0])*8;
+           n.y+=(ref.y-regions[i].y-ref.prevY+previousRegions[i][1])*8;
+         }
+         migrated.push(n);
+       }
+       const keep=migrated.every(m=>valid(m,migrated));
+       if(keep)fallback.list=migrated;
+       else{
+         for(const m of migrated){
+           const a=baseline.find(q=>q.id===m.id);if(!a)continue;
+           if(valid(m,baseline))Object.assign(a,m);
+         }
+       }
+       fallback.rebased=true;
+     }
+   }
+ }catch{}
+ return fallback
+}
 const title=()=>z?'分区摆位':plans[p][0];
 const curr=()=>doc.list.find(m=>m.id===id);
 const base=()=>({list:seed(z,z?0:p),paint:{}});
@@ -21,16 +76,14 @@ const size=m=>dec(m.w)+' × '+dec(m.h);
 const name=m=>catalog[m.key].name+(m.note?' · '+m.note:'');
 function feedback(t,warn=false){$('feedback').textContent=t;$('feedback').className=warn?'alert':''}
 function save(){
+ cache.set(key(),doc);
+ window.dispatchEvent(new Event('bay-layout'));
  try{localStorage.setItem(key(),JSON.stringify(doc));$('save').textContent='当前方案已保存在此浏览器。'}
  catch{$('save').textContent='浏览器未能保存，请在离开前导出。'}
 }
 function load(){
- doc=base();stack=[];level=3;brush='';zoom=1;drag=null;
- $('save').textContent='各方案在此浏览器独立保存。';
- try{
-   const s=JSON.parse(localStorage.getItem(key()));
-   if(s&&Array.isArray(s.list)&&s.paint&&s.list.every(m=>Object.hasOwn(catalog,m.key)&&/^[\w-]+$/.test(m.id)&&Number.isInteger(m.rot)&&m.rot>=0&&m.rot<4&&!invalid(z,m,s.list))&&Object.values(s.paint).every(v=>Object.hasOwn(floors,v)))doc=s;
- }catch{$('save').textContent='此浏览器可能无法自动保存。'}
+ doc=read(z,p);stack=[];level=3;brush='';zoom=1;drag=null;focusCell=null;
+ $('save').textContent=doc.rebased?(z?'已按新边界迁入可兼容的设施，旧存档保留。外区旧铺地请重新核对。':'已为门区保留四格，兼容的摆位已迁入。请复核门旁摆件，旧存档保留。'):'各方案在此浏览器独立保存。';
  id=doc.list.find(m=>m.id==='A05')?.id||doc.list[0]?.id||'';
  $('pan').scrollTop=$('pan').scrollLeft=0;
  $('zones').innerHTML=chips(regions.map(r=>r.name),z);
@@ -40,6 +93,7 @@ function load(){
  shelf();render();feedback('选中后拖动，或用方向键微调。')
 }
 function snapshot(){
+ focusCell=null;
  stack.push({data:JSON.stringify(doc),id});if(stack.length>80)stack.shift();
 }
 function done(msg,focus=false){
@@ -47,7 +101,7 @@ function done(msg,focus=false){
 }
 function edit(fields,msg){
  const m=curr();if(!m)return;
- if(m.lock&&['x','y','w','h','rot'].some(k=>k in fields))return feedback('此设施已锁定，解锁后可移动。',true);
+ if(m.lock&&['x','y','w','h','rot'].some(k=>k in fields))return feedback(m.key==='gate'?'家园之门是图纸的定位基准。':'此设施已锁定，解锁后可移动。',true);
  const t={...m,...fields},err=invalid(z,t,doc.list);
  if(err){render();feedback(err+'，已保留原位。',true);return}
  snapshot();Object.assign(m,fields);level=Math.max(level,m.stage);done(msg||name(m)+' 已摆在 '+loc(z,m)+(road(z,m)?'，注意留路。':'。'));
@@ -61,14 +115,14 @@ function add(k,other=null,atH5=false){
    t={...b,x:58,y:35,note:'外出用品'};
    const err=invalid(z,t,a);if(err)return feedback('H5 '+err+'，先挪开再摆。',true)
  }else{
-   const x=m?m.x+m.w+2:4,y=m?m.y:10;
+   const x=focusCell?focusCell[0]*8:m?m.x+m.w+2:4,y=focusCell?focusCell[1]*8:m?m.y:10;
    t=nearest(z,b,a,x,y)||nearest(z,b,a,x,y,false);
  }
  if(!t)return feedback('这一区没有足够的连续空位。',true);
  snapshot();level=Math.max(level,t.stage);a.push(t);id=t.id;paintMode('');done('已添加'+name(t)+'，可拖到其他位置。',true)
 }
 function select(v,focus=false){
- id=v;level=Math.max(level,curr()?.stage||0);paintMode('');render();if(focus)center();
+ focusCell=null;id=v;level=Math.max(level,curr()?.stage||0);paintMode('');render();if(focus)center();
  const m=curr();if(m)feedback(name(m)+' · '+loc(z,m)+(m.lock?' · 已锁定':''))
 }
 function move(dx,dy){
@@ -94,7 +148,8 @@ function info(){
  if(!m)return;
  const c=catalog[m.key],front=access(m);
  const block=!hasFront(m)?'':invalid(z,{...front,id:m.id,key:m.key},a);
- $('lock').textContent=m.lock?'解锁':'锁定';
+ $('lock').disabled=$('copy').disabled=$('stage').disabled=m.key==='gate';
+ $('lock').textContent=m.key==='gate'?'定位基准':m.lock?'解锁':'锁定';
  $('lock').setAttribute('aria-pressed',String(!!m.lock));
  $('facts').innerHTML='<b>'+esc(c.name)+' · '+esc(m.id)+'</b><span>区内 '+loc(z,m)+'　全图 '+loc(z,m,true)+'</span><span>起格左上角 → '+dec(m.x%8)+'　↓ '+dec(m.y%8)+' 小格</span><span>'+dims(m)+' 大格 · '+source[m.source]+'</span>'+
  (c.photo?'<small>照片参考　'+esc(c.photo)+'</small>':'')+
@@ -111,11 +166,11 @@ function migration(){
  if($('moves').hidden)return;
  let from=seed(0,3);
  try{
-  const prev=JSON.parse(localStorage.getItem('songdeng-studio-v1-0-3'));
+  const prev=read(0,3);
   if(Array.isArray(prev?.list))from=prev.list;
  }catch{}
  const tips=[
-  ['A01','门槛先对中缝，能沿用就保持原位。'],
+  ['A01','以门区左上角 S20 量距，无需挪动。'],
   ['A10','先挪大件。把帐篷移出横路，再试走一趟。'],
   ['A05','原箱收厨房杂物，先把它挪到锅边。'],
   ['A03','确定主锅位置，再按需要添锅。'],
@@ -159,6 +214,10 @@ function rows(){
 function options(){return {id,stage:level,grid:$('grid').checked,labels:$('labels').checked,lanes:$('lanes').checked}}
 function board(){
  $('board').innerHTML=draw(z,doc.list,doc.paint,options());
+ if(focusCell){
+   const [c,r]=focusCell;
+   $('board').querySelector('svg').insertAdjacentHTML('beforeend','<rect x="'+(40+80*c+2)+'" y="'+(40+80*r+2)+'" width="76" height="76" fill="none" stroke="#bd481d" stroke-width="4" stroke-dasharray="9 4" pointer-events="none"/>');
+ }
  $('board').style.width=zoom*100+'%';$('fit').textContent=zoom*100+'%';$('out').disabled=zoom<=1;$('in').disabled=zoom>=4;
 }
 function render(){
@@ -186,7 +245,7 @@ groupClick('levels',d=>{
  render();feedback(level===3?'显示完整方案。':'显示截至「'+stages[level]+'」的摆位，后续设施已淡化，预留位置仍生效。')
 });
 groupClick('zones',d=>{z=+d.i;load()});
-groupClick('plans',d=>{p=+d.i;z=0;load()});
+groupClick('plans',d=>{p=+d.i;z=0;load();window.dispatchEvent(new Event('bay-layout'))});
 groupClick('groups',d=>{group=+d.i;shelf()});
 groupClick('shelf',d=>add(d.k));
 groupClick('palette',d=>paintMode(brush===d.f?'':d.f));
@@ -280,5 +339,24 @@ bind('png',()=>{
    URL.revokeObjectURL(url)
  };im.src=url
 });
+window.BayWorkspace={
+ plan:()=>plans[p][0],
+ docs:()=>regions.map((_,i)=>i===z?doc:read(i,p)),
+ open(i,x,y){
+   if(z!==i){z=i;load()}
+   if(x===undefined){focusCell=null;board();return}
+   if(window.BayPlan.cells[y]?.[x]!==z)return;
+   const c=x-regions[z].x,r=y-regions[z].y;
+   focusCell=[c,r];level=3;paintMode('');
+   const m=doc.list.find(o=>intersects(o,{x:c*8,y:r*8,w:8,h:8}));
+   id=m?.id||'';zoom=z===0?1:2;render();
+   const label=window.BayStudio.col(c)+(r+1);
+   feedback(x===23&&y===28?'全图 X29 · 区内 I5 · 侧台唯一连接格，保持畅通。':'全图 '+window.BayStudio.col(x)+(y+1)+' · 区内 '+label+(m?' · '+name(m):' · 从设施栏添加后可微调。'));
+   requestAnimationFrame(()=>{
+     const box=$('pan'),s=scale();
+     box.scrollLeft=(c*80+80)*s-box.clientWidth/2;box.scrollTop=(r*80+80)*s-box.clientHeight/2
+   })
+ }
+};
 load()
 })();

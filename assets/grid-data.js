@@ -1,33 +1,92 @@
-// Scheme coordinates are zero-based tile reservations, not game collision or unlock data.
+// Transcribed from 十七里「家园地图」as supplied for level 14.
+// The row spans and the four shaded cells are observations. Zoning and all proposed routes are design choices.
 window.BayPlan=(()=>{
+  'use strict';
+  const W=38,H=42;
+  // Inclusive, 1-based column spans for each row. The rest of the code uses 0-based coordinates.
+  const spans=[
+    /* 01 */ [],
+    /* 02 */ [],
+    /* 03 */ [],
+    /* 04 */ [[29,34]],
+    /* 05 */ [[4,9],[30,34]],
+    /* 06 */ [[4,11],[13,19],[24,28],[30,35]],
+    /* 07 */ [[4,10],[13,21],[24,28],[30,35]],
+    /* 08 */ [[4,10],[12,21],[24,28],[30,35]],
+    /* 09 */ [[4,8],[12,21],[24,28]],
+    /* 10 */ [[10,21],[24,34]],
+    /* 11 */ [[5,16],[24,34]],
+    /* 12 */ [[5,16],[24,34]],
+    /* 13 */ [[5,16],[24,34]],
+    /* 14 */ [[5,16],[24,34]],
+    /* 15 */ [[5,15],[24,34]],
+    /* 16 */ [[5,14],[17,21],[25,34]],
+    /* 17 */ [[6,14],[16,23],[25,34]],
+    /* 18 */ [[6,34]],
+    /* 19 */ [[6,34]],
+    /* 20 */ [[6,34]],
+    /* 21 */ [[6,34]],
+    /* 22 */ [[6,34]],
+    /* 23 */ [[6,34]],
+    /* 24 */ [[6,34]],
+    /* 25 */ [[6,34]],
+    /* 26 */ [[25,29]],
+    /* 27 */ [[9,14],[16,23],[25,29],[31,34]],
+    /* 28 */ [[9,14],[16,23],[25,29],[31,34]],
+    /* 29 */ [[9,14],[16,29],[31,34]],
+    /* 30 */ [[9,14],[16,23],[25,29],[31,34]],
+    /* 31 */ [[9,14],[16,23],[25,29],[31,34]],
+    /* 32 */ [[9,14],[16,23],[25,29],[31,34]],
+    /* 33 */ [[9,14],[25,29],[31,34]],
+    /* 34 */ [[9,14],[16,29]],
+    /* 35 */ [[9,14],[16,30]],
+    /* 36 */ [[9,14],[16,31]],
+    /* 37 */ [[9,14],[16,31]],
+    /* 38 */ [[9,14],[16,31]],
+    /* 39 */ [[9,14],[16,31]],
+    /* 40 */ [],
+    /* 41 */ [],
+    /* 42 */ []
+  ];
   const regions=[
-    ['归家小院',11,5,8,9,'#e6efdd','北侧第 1 排是草带参考范围。第 4、7 排留横路，第 5、6 排门庭居中。'],
-    ['池畔菜园',0,6,11,8,'#deebcc','先认淡水，再选田址。每块田内的九点只表示种植坑。'],
-    ['驿站与秋林',19,0,17,14,'#fae8c9','从仓库接驿站，向右到工坊，右上留出巴士小路。'],
-    ['桥南广场',11,14,16,8,'#ede4ef','桥口向下接广场。右侧沼泽位置为推定，不跨水铺路。'],
-    ['石岸遗迹',11,16,24,13,'#e5e5dc','沿右侧石笋绕到下方方台。冰面位置为推定。'],
-    ['温泉松林',1,16,10,13,'#fae5de','从广场一侧木桥到泉边，再沿留白走进白树林。']
+    ['归家小院',15,15,8,9,'#f7e5b9','家园之门占图中 S20–T21。第一排 B1–F1 共五格有地，A1、G1、H1 在轮廓外。'],
+    ['池畔菜园',3,4,18,21,'#deebcc','西岸连片长畦就近接厨房。左上另有 33 格，通行方式待核。'],
+    ['驿站与秋林',23,3,12,22,'#fae8c9','建议在东岸安排制作和装卸。右上 29 格与主片分开，暂留景观。'],
+    ['南廊广场',15,24,14,9,'#e6dfef','沿第 25 行东转，走第 27 列。X29 是通往左侧 8 × 6 平台的唯一边相接格。'],
+    ['石岸遗迹',15,26,19,13,'#d1e4ec','正南 93 格与东南 28 格分别规划，后者入口待核。'],
+    ['温泉松林',8,26,6,13,'#fae1db','西南独立长地 6 × 13。确认能抵达再安排休憩设施。']
   ].map(([name,x,y,w,h,color,note],i)=>({name,x,y,w,h,color,note,i}));
-  const W=36,H=29;
   const cells=Array.from({length:H},()=>Array(W).fill(-1)),paths=new Set(),bridges=new Set();
-  function ground(z,x,y,w,h){for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++)cells[b][a]=z}
-  function road(x,y,w,h,bridge=false){
-    for(let b=y;b<y+h;b++)for(let a=x;a<x+w;a++){
-      if(cells[b][a]<0)throw Error('Road outside plan '+a+','+b);
-      paths.add(b*W+a);if(bridge)bridges.add(b*W+a)
+  const area=(x,y)=>{
+    if(y>=27&&x<=14)return 5;
+    if(y>=34||y>=27&&x>=31)return 4;
+    if(y>=26||y===25&&x>=16&&x<=29)return 3;
+    if(x>=24)return 2;
+    if(y>=16&&x>=16)return 0;
+    return 1;
+  };
+  spans.forEach((row,y)=>row.forEach(([l,r])=>{
+    for(let x=l;x<=r;x++)cells[y][x-1]=area(x,y+1)
+  }));
+  // Proposed walkways in source coordinates. No edges bridge missing terrain.
+  const routes=[
+   [[8,19],[32,19]],[[8,22],[32,22]],[[18,17],[18,24]],[[21,17],[21,24]],
+   [[19,17],[19,18],[20,18],[20,17]],[[19,22],[19,25],[27,25],[27,37]],
+   [[20,22],[20,25]],[[8,13],[8,22]],[[8,13],[14,13],[14,9],[19,9]],
+   [[27,8],[27,22]],[[25,12],[32,12],[32,16],[31,16],[31,22]],
+   [[17,29],[27,29]],[[20,29],[20,31]],[[18,37],[30,37]],
+   [[11,27],[11,28],[9,28],[9,32],[14,32],[14,28],[11,28]],
+   [[11,32],[11,38]]
+  ];
+  for(const route of routes)for(let j=1;j<route.length;j++){
+    let [x,y]=route[j-1];const [u,v]=route[j];
+    for(;;){
+      if(cells[y-1][x-1]<0)throw Error('off-map path '+x+','+y);
+      paths.add((y-1)*W+x-1);
+      if(x===u&&y===v)break;
+      x+=Math.sign(u-x);y+=Math.sign(v-y)
     }
   }
-  ground(0,11,6,8,8);ground(1,0,6,11,8);ground(-1,0,6,1,1);ground(-1,0,13,1,1);
-  ground(2,19,6,16,8);ground(2,35,7,1,5);ground(2,21,2,13,5);ground(2,22,1,11,1);ground(2,23,0,9,1);
-  ground(3,14,14,2,2);ground(3,11,16,9,6);ground(3,21,16,6,6);
-  ground(4,28,16,7,5);ground(4,21,22,6,6);ground(4,11,23,10,5);ground(4,12,28,13,1);
-  ground(5,10,18,1,1);ground(5,1,16,9,12);ground(5,2,28,7,1);
-  road(1,8,33,1);road(1,11,32,1);road(13,6,1,8);road(16,6,1,8);
-  road(14,6,2,2);road(14,12,2,2);road(14,14,2,2,true);road(14,16,2,6);road(11,18,9,1);
-  road(23,3,1,9);road(22,3,10,1);road(31,3,1,3);road(28,4,1,5);road(33,8,1,4);
-  road(23,18,1,8);road(12,25,12,1);road(29,18,5,1);
-  road(10,18,1,1,true);road(8,18,2,1);road(3,17,5,1);road(3,18,1,6);road(7,18,1,4);road(4,21,3,1);road(3,24,4,1);road(6,25,1,3);
-  road(5,6,1,2);road(4,9,1,2);
   const items=[],numbers=[0,0,0,0,0,0];
   const add=(z,name,key,x,y,w,h,tip,type='build')=>{
     const id='ABCDEF'[z]+String(++numbers[z]).padStart(2,'0');
@@ -84,8 +143,26 @@ window.BayPlan=(()=>{
   add(5,'白树林','pine',7,24,2,3,'高树靠水岸，前方小径向下转。',green);
   add(5,'矮花境','flower',4,22,3,1,'温泉以南延伸浅色花带。',green);
   add(5,'短栅','fence',2,26,3,1,'只围靠岸一段，转角处留口。');
-  // The northern reference strip stays outside the buildable design cells.
-  const yard=regions[0];
-  const isBank=(x,y)=>y===yard.y && x>=yard.x && x<yard.x+yard.w;
-  return {W,H,regions,items,cells,paths,bridges,isBank};
+
+  // Retain the old reference points for per-browser migrations. Never write to earlier versions.
+  const positions=[
+    [],
+    [[9,14],[7,14],[10,18],[11,18],[13,18],[9,20],[7,23],[7,24],[14,21]],
+    [[28,17],[25,20],[32,17],[24,6],[30,20],[28,9],[31,10],[28,11],[33,11],[28,14],[33,20]],
+    [[17,27],[26,27],[28,27],[22,31],[16,32],[21,27]],
+    [[28,34],[18,35],[32,29],[26,35],[23,36],[18,38]],
+    [[10,29],[10,27],[13,27],[12,35],[12,33],[9,39]]
+  ];
+  const previousRegions=[[11,5],[0,6],[19,0],[11,14],[11,16],[1,16]];
+  const tips={A01:'四个灰格是家园之门，左上格 S20 对应小院 D5。',A02:'仓库位置为预留，请核对实际入口。',C04:'出行设施候选位。先核实站点再接入第 27 列。',C06:'用普通木箱存放出行用品。',D01:'只在左侧平台内摆放。X29 不放围栏。',D02:'第 27 列左侧，保留南行路线。',D03:'第 27 列右侧，与左灯配对。',D04:'平台内预留装饰位置。',D06:'左侧水景候选，不推定这里已有水塘。',E01:'南台地景观预留，按实际资源位置调整。',E02:'暂放在南台地西侧。',E03:'独立地块，先核对入口与原地貌。',F01:'休憩区候选，泉口位置和进入方式待核。'};
+  for(const m of items){
+    m.prevX=m.x;m.prevY=m.y;
+    if(!m.z){m.x+=4;m.y+=10}
+    else{const [x,y]=positions[m.z][Number(m.id.slice(1))-1];m.x=x-1;m.y=y-1}
+    m.name=m.name.replace('桥头灯','南廊灯');
+    if(tips[m.id])m.tip=tips[m.id]
+  }
+  const isBank=(x,y)=>y===15&&x>=15&&x<=22&&cells[y][x]===0;
+  const grey=(x,y)=>x>=18&&x<=19&&y>=19&&y<=20;
+  return {W,H,regions,items,cells,paths,bridges,isBank,grey,spans,routes,previousRegions};
 })();
