@@ -11,8 +11,8 @@ const chips=(a,i)=>a.map((t,j)=>'<button data-i="'+j+'" aria-pressed="'+(j===i)+
 const counts=a=>Object.entries(a).map(([k,v])=>esc(k)+' × '+v).join('、');
 const sum=(o,k,n=1)=>{o[k]=(o[k]||0)+n};
 let level=3;
-let z=/^[1-6]$/.test(page.get('plan'))?Number(page.get('plan'))-1:0,p=0,group=0,zoom=1,brush='',id='',drag=null,doc,stack=[];
-const key=(i=z,j=p)=>'songdeng-studio-'+(i?'14-v1':'14-gate-v1')+'-'+i+'-'+(i?0:j);
+let z=/^[1-6]$/.test(page.get('plan'))?Number(page.get('plan'))-1:0,p=4,group=0,zoom=1,brush='',id='',drag=null,doc,stack=[];
+const key=(i=z,j=p)=>'songdeng-studio-'+(i?'garden-v2':'14-gate-v1')+'-'+i+'-'+(i?0:j);
 const cache=new Map();
 let focusCell=null;
 function read(i,j){
@@ -41,6 +41,16 @@ function read(i,j){
        fallback={list:a,paint:old.paint,rebased:true};
      }
    }else{
+     const recent=JSON.parse(localStorage.getItem('songdeng-studio-14-v1-'+i+'-0'));
+     if(recent?.paint&&Array.isArray(recent.list)&&recent.list.every(m=>valid(m,recent.list))&&Object.values(recent.paint).every(f=>Object.hasOwn(floors,f))){
+       const transferred=recent.list.map(m=>({...m}));
+       for(const m of fallback.list.filter(m=>m.id.startsWith('V'))){
+         if(!transferred.some(o=>o.id===m.id)&&valid(m,transferred)&&
+           !transferred.some(o=>hasFront(o)&&intersects(m,access(o)))&&
+           (!hasFront(m)||!invalid(i,{...m,...access(m)},transferred)))transferred.push(m)
+       }
+       return {list:transferred,paint:recent.paint,rebased:true}
+     }
      const old=JSON.parse(localStorage.getItem('songdeng-studio-v1-'+i+'-0'));
      if(old&&Array.isArray(old.list)){
        const {items,previousRegions}=window.BayPlan;
@@ -55,7 +65,7 @@ function read(i,j){
          migrated.push(n);
        }
        const keep=migrated.every(m=>valid(m,migrated));
-       if(keep)fallback.list=migrated;
+       if(keep){for(const extra of baseline.filter(m=>m.id.startsWith('V')))if(valid(extra,migrated))migrated.push(extra);fallback.list=migrated;}
        else{
          for(const m of migrated){
            const a=baseline.find(q=>q.id===m.id);if(!a)continue;
@@ -83,12 +93,12 @@ function save(){
 }
 function load(){
  doc=read(z,p);stack=[];level=3;brush='';zoom=1;drag=null;focusCell=null;
- $('save').textContent=doc.rebased?(z?'已按新边界迁入可兼容的设施，旧存档保留。外区旧铺地请重新核对。':'已为门区保留四格，兼容的摆位已迁入。请复核门旁摆件，旧存档保留。'):'各方案在此浏览器独立保存。';
+ $('save').textContent=doc.rebased?(z?'保留了兼容的旧摆位，新增景物请核对。可点「恢复预设」查看完整设计，再用撤销还原。':'已为门区保留四格，兼容的摆位已迁入。请复核门旁摆件，旧存档保留。'):'各方案在此浏览器独立保存。';
  id=doc.list.find(m=>m.id==='A05')?.id||doc.list[0]?.id||'';
  $('pan').scrollTop=$('pan').scrollLeft=0;
  $('zones').innerHTML=chips(regions.map(r=>r.name),z);
  $('plans').hidden=$('chest').hidden=$('lanesLabel').hidden=z!==0;
- $('plans').innerHTML=chips(plans.map(x=>x[0]),p);
+ $('plans').innerHTML=chips(plans.map(x=>x[0]),p);$('plans').prepend($('plans').lastElementChild);
  $('brief').textContent=z?regions[z].note:plans[p][1];
  shelf();render();feedback('选中后拖动，或用方向键微调。')
 }
@@ -341,6 +351,7 @@ bind('png',()=>{
 });
 window.BayWorkspace={
  plan:()=>plans[p][0],
+ useGarden(){p=4;z=0;load();window.dispatchEvent(new Event('bay-layout'))},
  docs:()=>regions.map((_,i)=>i===z?doc:read(i,p)),
  open(i,x,y){
    if(z!==i){z=i;load()}

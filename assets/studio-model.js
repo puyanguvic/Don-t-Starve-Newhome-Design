@@ -6,7 +6,8 @@ const plans=[
  ['四星日用','先留好双柱横路和门前横路。左上做饭，右上卸货，帐篷与制作台分居南向步道两侧。'],
  ['丰收工坊','左上四锅靠近冰箱，晾架和鸟笼放左侧。右侧加工作台，下方集中存木石。'],
  ['花园庭院','双柱前留白，棋盘地板两侧配低花和立灯。左下留帐篷，右下做唱片与休息角。'],
- ['原有设施','按照片里的相对位置试摆，保留左侧木箱和右侧帐篷。被遮住的落点及画面外的设施待核对。']
+ ['原有设施','按照片里的相对位置试摆，保留左侧木箱和右侧帐篷。被遮住的落点及画面外的设施待核对。'],
+ ['双廊花庭','门后留蓝白四方，门前留东西横路。西厨两排锅共用一台冰箱，东边 G6 放普通木箱卸货。花灯成对布置，南向中缝一直留空。']
 ];
 const catalog={};
 const groups=['收纳','厨房','制作','休息','种植','庭院','地标'];
@@ -56,6 +57,23 @@ function create(key,x,y,id,stage=2,note='',rot=0){
  return {key,x,y,id,stage,note,rot,w:rot%2?c.h:c.w,h:rot%2?c.w:c.h,source:0};
 }
 function yard(n){
+ if(n===4){
+   const plan=yard(0).filter(m=>m.key!=='tree');
+   const place=(id,x,y)=>Object.assign(plan.find(m=>m.id===id),{x,y});
+   const give=(k,x,y,id,stage,note,rot=0)=>plan.push(create(k,x,y,id,stage,note,rot));
+   // Keep the threshold, the upper chequerboard and both cross-aisles clear.
+   place('K01',10,8);place('A03',2,21);place('A04',10,21);
+   give('pot',2,15,'K02',2,'第三口锅');give('pot',10,15,'K03',2,'第四口锅');
+   place('L02',56,42);
+   give('chest',49,43,'W03',1,'回家卸货');
+   // Low border on the five-cell grass strip. No tall trees on the centre line.
+   place('D21',10,3);place('D22',42,3);
+   give('lamp',16,3,'L03',3,'北岸西');give('lamp',37,3,'L04',3,'北岸东');
+
+   for(const m of plan)if(m.key==='flower')m.variant='bluebloom';
+   return plan
+ }
+
  const a=[];
  const add=(key,x,y,id,stage,note='',rot=0)=>a.push(create(key,x,y,id,stage,note,rot));
  const deco=(key,x,y,rot=0)=>add(key,x,y,'D'+String(a.length+1).padStart(2,'0'),3,'',rot);
@@ -116,6 +134,104 @@ function yard(n){
  if(rails.length===2){rails[0].w=rails[1].w=6;rails[1].x=10}
  return a;
 }
+// Master planting plan. Plot coordinates are world cells, not a new snapping rule.
+// Tree and flower variants are drawing palettes, not separate buildable items.
+function enrichGarden(z,a){
+ const r=regions[z];
+ let n=0;
+ function plant(style,addresses,note='',stage=3,rot=0){
+   const key=({willow:'tree',autumn:'tree',bluebloom:'flower'})[style]||style;
+   for(const addr of addresses.split(' ')){
+     const [,letters,row]=/^([A-Z]+)([0-9]+)$/.exec(addr);
+     const colNo=Array.from(letters).reduce((c,v)=>c*26+v.charCodeAt(0)-64,0);
+     const id='V'+z+'-'+String(++n).padStart(2,'0');
+     const m=create(key,(colNo-1-r.x)*8,(+row-1-r.y)*8,id,stage,note,rot);
+     m.x+=Math.floor((8-m.w)/2);
+     m.y+=Math.floor((8-m.h)/2);
+     if(key!==style)m.variant=style;
+     a.push(m);
+   }
+ }
+ if(z===1){
+   // West. Five growing beds share a harvesting aisle in the middle.
+   plant('bed','J16 K16 L16','北畦',2);
+   plant('compost','M16','田边堆肥',2);
+   plant('lamp','I18 N18','田口',1);
+   plant('fence','L14 M14','菜园北界');
+   plant('willow','E12 F13 E15','池畔树影');
+   plant('bluebloom','G12 I12 J12 K12 K14 K15','池缘花带');
+   plant('bench','F16','望池');
+   plant('lamp','G18 G21','西路口');
+   // Separated north and south rows leave the entire ninth row clear.
+   plant('shrub','O8 Q8 S8 O10 Q10 S10','北坡果丛',2);
+   plant('tree','M6 O6 R6 U7 U10','北坡林缘');
+   plant('bluebloom','N7 T8 T10','果园端景');
+   plant('lamp','M10 T9','果园口');
+   plant('willow','F20 F24 O24','采集带外缘');
+   plant('fence','I25 J25 L25 M25','岸边短栅');
+   // NW islet. Keep essential tasks on the main land mass.
+   plant('willow','D5 E6 I5','西北小景');
+   plant('bench','G7','观水座');
+   plant('bluebloom','F7 H7 I8 D8','西北花境');
+   plant('lamp','G5','西北小景');
+ }else if(z===2){
+   // East. Harvest honey from the same cross street as the flower beds.
+   plant('hive','Z11 AG13','花径采蜜',2);
+   plant('flower','X11 Y11 AD11 AF11 AG10 AH10 AH13','蜜园花带');
+   plant('autumn','AB6 X9 AH14 AH16','出行与蜜园林缘');
+   plant('lamp','Z9 Z13 AB13 AE13','出行与蜜园路口');
+   plant('bench','Y15','候车');
+   plant('flower','X15 Z15','候车花境');
+   // The workshop faces the warehouse. Keep 19 and 22 open for deliveries.
+   plant('mill','AC20','周转加工',1);
+   plant('weather','AB20','出行前查看',2);
+   plant('chest','AF20','制作零件',1);
+   plant('lamp','Z18 AH19 AB23 AF23','工坊外沿');
+   plant('autumn','Y23 Z24 AD25 AF25 AG24 AH23','秋林外缘');
+   plant('fence','AD24 AE24','秋林短栅');
+   plant('bench','AD23','林前歇脚');
+   plant('flower','AC23 AE23 AH21','林前花带');
+   // NE islet.
+   plant('autumn','AE4 AH4 AH5 AD7 AI7','东北秋林');
+   plant('bench','AF6','秋林望台');
+   plant('lamp','AG6','秋林望台');
+   plant('flower','AE6 AG8 AF8','东北花境');
+ }else if(z===3){
+   // Portico. Leave W29, X29 and Y29 open, including their approaches.
+   plant('lamp','Z30 AB30 Z33 AB33','南廊对灯',1);
+   plant('flower','Y27 AC27 Y30 AC30 Y33 AC33','廊边低花');
+   plant('tree','Y26 AC26 Y32 AC32','廊外松影');
+   plant('willow','P27 W27','侧台外缘');
+   plant('lamp','S30 U30','侧台路口');
+   plant('bench','Q30','望向兽栏');
+   plant('bluebloom','P30 R30 U32 W32','侧台花带');
+   plant('column','U31','与原柱成对');
+ }else if(z===4){
+   // South. Stone garden with a compact listening court along the spine.
+   plant('gramophone','W38','石岸听音',2);
+   plant('bench','V36 X36','听音席');
+   plant('lamp','U38 Y38','听音庭');
+   plant('bluebloom','V38 X38 U36 Y36','听音花带');
+   plant('tree','P34 Q34 P36 P39 U34 AE36 AE39 AD38','石岸松林');
+   plant('flower','Q36 Q38 AB36 AC36','石景边缘');
+   plant('fence','U39 V39 X39 Y39','听音庭南界');
+   plant('bench','AC38','望向石径');
+   plant('lamp','AA38 AD36','石径转角');
+   // SE islet. Orientation does not imply an entrance.
+   plant('tree','AE27 AH27 AH32','东南林缘');
+   plant('bluebloom','AE29 AE30 AG32','冰岸花丛');
+   plant('bench','AF32','冰岸座');
+   plant('lamp','AH31','冰岸灯');
+ }else if(z===5){
+   // Separate spa retreat. The original ring and the K-column walk stay empty.
+   plant('tree','I27 N27 I34 N34 I33 I36 N35 N38','泉边林缘');
+   plant('bluebloom','J33 L34 I37 M37 L39 M39','泉边花带');
+   plant('bench','J34 M34','林间座');
+   plant('lamp','J36 L37','松径灯');
+   plant('fence','J38','泉边短栅');
+ }
+}
+
 function seed(z,n=0){
  if(z===0)return yard(n);
  const r=regions[z],a=[];
@@ -129,6 +245,7 @@ function seed(z,n=0){
      q.x+=Math.floor(((many?1:m.w)*8-q.w)/2);q.y+=Math.floor((m.h*8-q.h)/2);a.push(q)
    }
  }
+ enrichGarden(z,a);
  return a
 }
 function intersects(a,b){return a.x<b.x+b.w-1e-6&&b.x<a.x+a.w-1e-6&&a.y<b.y+b.h-1e-6&&b.y<a.y+a.h-1e-6}

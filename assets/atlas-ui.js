@@ -5,14 +5,16 @@ const {W,H,regions,grey,paths}=window.BayPlan,{catalog,plans}=window.BayStudio;
 const {code,col,sizes,blocks,count,names,nSize,unit,px,py,vw,vh,get,rect}=A;
 const presets=[[18,19],[10,17],[28,16],[23,28],[18,34],[11,29]];
 const groups=[[18,19],[6,6],[31,5],[11,29],[32,29]];
-let x=18,y=19,mode='zone',zoom=1,box=null,measuring=false;
+let x=18,y=19,mode='garden',zoom=1,box=null,measuring=false;
+const G=window.GardenView;
+let tour=0,night=false;
 const sheet=$('map'),area=$('window');
 const valid=(a,b)=>a>=0&&a<W&&b>=0&&b<H;
 const region=()=>get(x,y);
 const head=(a,b)=>code(a,b)+'　·　第 '+(a+1)+' 列，第 '+(b+1)+' 行';
 const label=t=>window.BayDrawing.esc(t);
 const svg=content=>'<svg viewBox="0 0 '+vw+' '+vh+'" aria-hidden="true"><g transform="translate('+px+' '+py+')">'+content+'</g></svg>';
-const files={zone:'images/松灯湾_家园全景.png?v=aa02e5d5',land:'assets/level14-terrain.png?v=6677130e',route:'assets/level14-route.png?v=9cf6bc5b'};
+const files={day:'images/松灯湾_双廊花庭.png?v=fafe8eea',night:'images/松灯湾_灯火夜游.png?v=c110c644',zone:'images/松灯湾_家园全景.png?v=aa02e5d5',land:'assets/level14-terrain.png?v=6677130e',route:'assets/level14-route.png?v=a09491ce'};
 const headings={zone:'分区图 PNG',land:'地形图 PNG',route:'路线图 PNG'};
 const notes={
  land:'保留来图的数字行列。浅色为白地，灰色四格为家园之门，点纹区不在地形内。',
@@ -33,18 +35,31 @@ function level(){
  return out
 }
 function paint(){
- sheet.innerHTML=A.art(mode==='items'?'zone':mode,mode!=='items'&&$('labels').checked)+(mode==='items'?svg(level()):'')+'<svg viewBox="0 0 '+vw+' '+vh+'" aria-hidden="true" id="at-cursor"></svg>';
+ const illustrated=mode==='garden';
+ $('grtools').hidden=$('walk').hidden=!illustrated;
+ $('window').classList.toggle('garden-field',illustrated);
+ if(illustrated){
+   for(const el of $('clock').children)el.setAttribute('aria-pressed',String(+el.dataset.night===+night));
+   const t=G.tours[tour];
+   $('tours').innerHTML=G.tours.map((r,i)=>'<button data-tour="'+i+'" aria-pressed="'+(i===tour)+'">'+r.name+'</button>').join('');
+   $('walk').innerHTML='<b>'+t.h+'</b><p>'+t.t+'</p>'+(tour?'<div class="at-buttons">'+t.stops.map(([a,b,n],i)=>'<button data-stop="'+i+'">'+(i+1)+' '+n+' · '+code(a-1,b-1)+'</button>').join('')+'</div>':'');
+ }
+ sheet.innerHTML=(illustrated?G.art(night,$('labels').checked,tour,$('lines').checked):A.art(mode==='items'?'zone':mode,mode!=='items'&&$('labels').checked))+(mode==='items'?svg(level()):'')+'<svg viewBox="0 0 '+vw+' '+vh+'" aria-hidden="true" id="at-cursor"></svg>';
  sheet.style.setProperty('--at-scale',zoom);sheet.style.width=zoom*100+'%';$('reset').textContent=zoom*100+'%';
  $('minus').disabled=zoom===1;$('plus').disabled=zoom===4;
  for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
  $('labels').disabled=mode==='items'||mode==='land';
- $('legend').textContent=mode==='items'?'小院采用「'+window.BayWorkspace.plan()+'」。显示六区当前保存的设施位置，点格可回到精排图。':notes[mode];
- $('download').href=files[mode]||files.zone;$('download').textContent=headings[mode]||headings.zone;
+ $('legend').textContent=illustrated?'总图展示设计预设。点格查看设施和铺地，切换「我的摆位」看个人调整。图标为便于辨认适当放大。':mode==='items'?'小院采用「'+window.BayWorkspace.plan()+'」。显示六区当前保存的设施位置，点格可回到精排图。':notes[mode];
+ if($('download')){
+   $('download').href=illustrated?(night?files.night:files.day):files[mode]||files.zone;
+   $('download').textContent=illustrated?(night?'夜景图 PNG':'日景图 PNG'):headings[mode]||headings.zone;
+   $('download').hidden=mode==='items';
+ }
  details()
 }
 function details(){
  const z=region(),k=blocks[y][x],ground=mode==='land',span=box&&A.span(...box);
- const art=span?rect(span.left*unit+1,span.top*unit+1,span.w*unit-2,span.h*unit-2,'#e68a3b','fill-opacity=".16" stroke="#bd5420" stroke-width="4"'):
+ const art=mode==='garden'&&!span?rect(x*unit+1,y*unit+1,28,28,'none','stroke="#fff8ce" stroke-width="6" rx="4"')+rect(x*unit+1,y*unit+1,28,28,'none','stroke="#be501f" stroke-width="3" rx="4"'):span?rect(span.left*unit+1,span.top*unit+1,span.w*unit-2,span.h*unit-2,'#e68a3b','fill-opacity=".16" stroke="#bd5420" stroke-width="4"'):
  rect(x*unit,-35,30,33,'#df8b38','opacity=".25"')+rect(-44,y*unit,39,30,'#df8b38','opacity=".28"')+
  rect(x*unit+1,y*unit+1,28,28,'#f9b342','fill-opacity=".24" stroke="#a4490b" stroke-width="4" rx="3"');
  $('cursor').innerHTML='<g transform="translate('+px+' '+py+')">'+art+'</g>';
@@ -63,14 +78,18 @@ function details(){
    else{
      const r=regions[z];
      info=names[k]+' · '+sizes[k]+' 格　/　'+r.name+' '+code(x-r.x,y-r.y);
-     const hits=window.BayWorkspace.docs()[z].list.filter(m=>window.BayStudio.intersects(m,{x:(x-r.x)*8,y:(y-r.y)*8,w:8,h:8}));
+     const docs=mode==='garden'?G.scope:window.BayWorkspace.docs();
+     const hits=docs[z].list.filter(m=>window.BayStudio.intersects(m,{x:(x-r.x)*8,y:(y-r.y)*8,w:8,h:8}));
      if(x===23&&y===28)info+='<br><span class="caution">左侧平台仅有这一格接入南廊，请留空。</span>';
      else if(grey(x,y))info+='<br>家园之门 S20–T21 · 小院 D5–E6。';
      else if(k>0)info+='<br>与主片无共边连接。入口和通行方式待核。';
      else if(paths.has(y*W+x))info+='<br>建议留路，优先保障通行。';
      const delta=[x===18?'':(x<18?'左':'右')+Math.abs(x-18)+' 格',y===19?'':(y<19?'上':'下')+Math.abs(y-19)+' 格'].filter(Boolean);
      info+='<br>'+(delta.length?'距门左上角 S20　'+delta.join('，'):'门区左上角 · 全图量距原点');
-     if(mode==='items'&&hits.length)info+='<br>摆位　'+hits.map(m=>label(catalog[m.key].name)).join('、')
+     if(mode==='items'||mode==='garden'){
+       info+='<br>'+window.BayDrawing.floors[G.layerAt(x,y,docs)];
+       if(hits.length)info+='　'+hits.map(m=>label(catalog[m.key].name+(m.note&&m.note!==catalog[m.key].name?' · '+m.note:''))).join('、')
+     }
    }
  }
  $('info').innerHTML='<b>'+msg+'</b><p>'+info+'</p>'+(!box&&!measuring?'<small>第 '+(y+1)+' 行　'+A.lines(y)+' 列 · '+A.rowCount(y)+' 格</small>':'');
@@ -97,6 +116,36 @@ function preset(i,style=mode){
  if(typeof pickZone==='function')pickZone(i);
 }
 window.BayView={preset};
+$('clock').onclick=e=>{const b=e.target.closest('[data-night]');if(!b)return;night=!!+b.dataset.night;paint()};
+$('tours').onclick=e=>{
+ const b=e.target.closest('[data-tour]');if(!b)return;
+ tour=+b.dataset.tour;measuring=false;box=null;
+ if(tour){
+    night=tour===3;const t=G.tours[tour];x=t.stops[0][0]-1;y=t.stops[0][1]-1
+ }else{x=18;y=19}
+ paint();if(zoom>1)center()
+};
+$('walk').onclick=e=>{
+ const b=e.target.closest('[data-stop]');if(!b)return;const [a,c]=G.tours[tour].stops[+b.dataset.stop];
+ measuring=false;locate(a-1,c-1);
+};
+$('lines').onchange=paint;
+function ledger(){
+ const keys=['wood','road','stone','check'],total=[0,0,0,0,0,0,0];
+ const tbody=G.scope.map((doc,z)=>{
+   const pieces=doc.list,cols=[pieces.length,pieces.filter(m=>m.key==='lamp').length,pieces.filter(m=>m.key==='flower').length,0,0,0,0];
+   cellsInRegion(z,(x,y)=>{const i=keys.indexOf(G.layerAt(x,y));if(i>=0)cols[i+3]++});
+   cols.forEach((v,i)=>total[i]+=v);
+   return '<tr><td>'+regions[z].name+'</td><td>'+cols.join('</td><td>')+'</td></tr>'
+ }).join('');
+ $('bill').innerHTML='<table><thead><tr><th>分区</th><th>共计</th><th>灯</th><th>矮花</th><th>木板</th><th>砖路</th><th>卵石</th><th>棋盘</th></tr></thead><tbody>'+tbody+'<tr><th>全岛</th><th>'+total.join('</th><th>')+'</th></tr></tbody></table>';
+}
+function cellsInRegion(z,fn){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(get(x,y)===z)fn(x,y)}
+ledger();
+$('places').onclick=()=>{
+ const csv=G.placementCSV();
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));el.download='松灯湾_双廊花庭摆位总表.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),30000);
+};
 $('modes').onclick=e=>{const btn=e.target.closest('button');if(!btn)return;mode=btn.dataset.mode;paint()};
 $('labels').onchange=paint;
 $('regions').onclick=e=>{
@@ -118,6 +167,7 @@ $('jump').onsubmit=e=>{
 };
 $('edit').onclick=()=>{
  if(region()<0)return;
+ if(mode==='garden'&&window.BayWorkspace.plan()!=='双廊花庭')window.BayWorkspace.useGarden();
  window.BayWorkspace.open(region(),x,y);
  if(typeof pickZone==='function')pickZone(region());
  document.getElementById('s-pan').scrollIntoView({block:'center'})

@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>松灯湾 · 14 级全岛地形与施工</title><style>:root{--paper:#fbfaf5;--ink:#193e35;--pine:#174e42;--deep:#103a33;--muted:#526760;--fine:#dadfd4;--leaf:#e9efe5;--earth:#95632f;--gold:#f3cb86;--serif:"Noto Serif CJK SC","Songti SC",STSong,"Source Han Serif SC","SimSun",serif;--bar:76px}
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>松灯湾 · 双廊花庭设计与施工</title><style>:root{--paper:#fbfaf5;--ink:#193e35;--pine:#174e42;--deep:#103a33;--muted:#526760;--fine:#dadfd4;--leaf:#e9efe5;--earth:#95632f;--gold:#f3cb86;--serif:"Noto Serif CJK SC","Songti SC",STSong,"Source Han Serif SC","SimSun",serif;--bar:76px}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font:1rem/1.7 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 html{scroll-behavior:smooth;scroll-padding-top:var(--bar)}
@@ -619,16 +619,54 @@ dialog::backdrop{background:#08221fce}
 #at-legend{font-size:.94rem}
 .at-layout{grid-template-columns:minmax(0,1fr) minmax(338px,32%)}
 @media(max-width:945px){.at-layout{grid-template-columns:1fr}#at-map{max-width:none}#at-window{max-height:82vh}}
+
+.garden-lede{max-width:58em;color:#49695c;font-size:1.06rem;line-height:1.85;margin:-7px 0 21px}
+.gr-tools{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid #d6dfd5}
+.gr-tools label{font-size:14px}
+.gr-tools label input{accent-color:#145044}
+.gr-tools .at-buttons button,#at-walk .at-buttons button{min-height:32px;padding:6px 10px;font-size:14px}
+#at-tours button[aria-pressed=true]{background:#92502a;border-color:#92502a}
+#at-clock{gap:0}
+#at-clock button:first-child{border-radius:7px 0 0 7px}
+#at-clock button:last-child{border-radius:0 7px 7px 0}
+#at-clock [data-night="1"][aria-pressed=true]{background:#202e4b;border-color:#202e4b}
+#at-walk{padding:16px 19px 8px;border-top:1px solid #d7e1d5}
+#at-walk b{font-family:var(--serif);font-size:1.18rem}
+#at-walk p,.gr-ledger-tip{font-size:.95rem;color:#496155;margin:4px 0}
+#at-walk .at-buttons{margin-top:12px}
+#at-walk button{color:#834222;border-color:#deccab}
+#at-window.garden-field{background:#d9e6d9}
+#map .at-layout{align-items:start}
+#map .at-panel{padding:14px 16px}
+#map #at-info{min-height:132px}
+#map .at-bar{row-gap:8px}
+#map .at-frame #at-window{max-height:max(600px,87vh)}
+#map #at-map{max-width:calc(max(600px,87vh) * .92 * var(--at-scale,1))}
+#map #at-ledger{margin-bottom:10px}
+.gr-ledger-tip{padding:4px 16px 16px}
+#at-bill table{min-width:565px}
+#at-bill{overflow:auto}
+#at-bill tbody tr:last-child{background:#e9f0e4}
+#map .at-source{margin-bottom:12px}
+@media(max-width:1140px){#at-modes button{padding:6px 8px}.at-bar .at-buttons:last-child{margin-left:auto}}
+@media(max-width:945px){#map #at-map{max-width:none}.gr-tools{padding:10px}.garden-lede{font-size:.95rem;margin:0 0 14px}}
+@media(max-width:690px){#map .at-bar #at-modes{grid-template-columns:repeat(5,minmax(0,1fr))}#map #at-modes button{font-size:clamp(11px,3.22vw,14px);padding:6px 0}.gr-tools #at-tours{order:3;width:100%;display:grid;grid-template-columns:.75fr 1fr 1fr 1fr;gap:4px}.gr-tools #at-tours button{padding:6px 2px;font-size:13px}#map .at-facts{grid-template-columns:1fr 1.22fr 1fr 1fr}#at-walk{padding:12px 13px 8px}.at-buttons#at-tours button{margin:0}#at-ledger .at-data{max-height:400px}}
 </style><body><main><section id="map" class="wrap section survey" aria-labelledby="at-title">
-<div class="section-head"><div><div class="kicker">Island survey &nbsp; / &nbsp; Lv. 14</div><h2 id="at-title">松灯湾 · 全岛地形与分区</h2></div>
-<div class="at-buttons"><a href="https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#map" target="_blank" rel="noopener">在线版图纸</a><button id="at-csv">导出地形 CSV</button></div></div>
-<div class="at-facts"><div><strong>38 × 42</strong>列 × 行</div><div><strong>827 格</strong>轮廓内地形</div><div><strong>659 格</strong>主地块</div><div><strong>168 格</strong>四周独立地块</div></div>
+<div class="section-head"><div><div class="kicker">Garden plan &nbsp; / &nbsp; 02</div><h2 id="at-title">双廊花庭 · 全岛总图</h2></div>
+<div class="at-buttons"><a href="https://puyanguvic.github.io/Don-t-Starve-Newhome-Design/#map" target="_blank" rel="noopener">在线版图纸</a><button id="at-places">摆位总表 CSV</button><button id="at-csv">导出地形 CSV</button></div></div>
+<p class="garden-lede">第 19 行串起菜园、西厨、仓库与工坊。第 22 行留给回家卸货和出门整备。入夜后沿木廊往南，去石岸听一首曲子。</p>
+<div class="at-facts"><div><strong>38 × 42</strong>全图列 × 行</div><div><strong>827 格</strong>轮廓内地形</div><div><strong>282 件</strong>全案摆位</div><div><strong>41 盏</strong>庭院灯</div></div>
 <div class="at-layout">
  <div class="at-frame">
-  <div class="at-bar"><div class="at-buttons" id="at-modes"><button data-mode="zone" aria-pressed="true">功能分区</button><button data-mode="land">地形底图</button><button data-mode="route">通行路线</button><button data-mode="items">我的摆位</button></div>
+  <div class="at-bar"><div class="at-buttons" id="at-modes"><button data-mode="garden" aria-pressed="true">景观总图</button><button data-mode="zone">功能分区</button><button data-mode="land">地形底图</button><button data-mode="route">通行路线</button><button data-mode="items">我的摆位</button></div>
     <div class="at-buttons"><button id="at-minus" aria-label="缩小全岛地图">−</button><button id="at-reset">100%</button><button id="at-plus" aria-label="放大全岛地图">＋</button></div></div>
-  <div id="at-window" tabindex="0" aria-label="全岛定位。点格查看位置或用键盘方向键逐格移动。"><div id="at-map"></div></div>
-  <div id="at-legend"></div>
+  <div class="gr-tools" id="at-grtools">
+    <div class="at-buttons" id="at-clock"><button data-night="0" aria-pressed="true">日景</button><button data-night="1">夜景</button></div>
+    <div class="at-buttons" id="at-tours" aria-label="日常路线"></div>
+    <label><input type="checkbox" id="at-lines"> 网格</label>
+  </div>
+  <div id="at-window"  tabindex="0" aria-label="全岛定位。点格查看位置或用键盘方向键逐格移动。"><div id="at-map"></div></div>
+  <div id="at-walk" aria-live="polite"></div><div id="at-legend"></div>
  </div>
  <aside class="at-panel">
   <div class="at-paneltop"><h3>地皮定位</h3><button id="at-area" aria-pressed="false">框选算格</button></div>
@@ -641,7 +679,8 @@ dialog::backdrop{background:#08221fce}
   <p id="at-advice"></p>
  </aside>
 </div>
-<p class="at-source">按你提供的 14 级全开图重绘，原图署名十七里。轮廓内有 823 格白地和家园之门的 4 个灰格。全图以门区左上角 S20 为量距原点，分区、道路与其余建筑位置为设计建议。图上没有逐级边界或建筑碰撞范围。</p>
+<p class="at-source">地形参考十七里《家园地图》，按 14 级全开图重绘。轮廓内有 823 格白地和家园之门的 4 个灰格。全图以门区左上角 S20 为量距原点，分区、道路与其余建筑位置为设计建议。外围四块地的入口、逐级边界和建筑碰撞范围均待实机确认。树色、花色与灯光仅示意景观效果。</p>
+<details id="at-ledger"><summary>六区用量与铺地明细</summary><div class="at-data" id="at-bill"></div><p class="gr-ledger-tip">表内含门区与上方已铺的两组棋盘地板。200 格非草地里，8 格可沿用，其余按实地已铺数量扣减。四块外围地的景观等确认入口后再做。点「摆位总表」可导出每件设施的尺寸和位置。</p></details>
 <details><summary>逐行核对地形与面积</summary><div class="at-data"><table><thead><tr><th>行号</th><th>起止列（含两端）</th><th>地形格</th><th>家园之门</th></tr></thead><tbody id="at-rows"></tbody></table></div></details>
 </section>
 <section class="wrap section" id="grid" aria-labelledby="grid-title">
@@ -702,11 +741,11 @@ dialog::backdrop{background:#08221fce}
   <div><p>先对齐家园之门和中轴。用地面白色格线计数，避开地板上的蓝白菱形花纹。第 1 排 B1–F1 预留草带，第 2–3 排是中轴上方的四宫格，第 4、7 排保留横路。</p>
   <p>按同一高度的格线估算，门左箱沿约宽 0.33 格，石柱脚约 0.35 格，锅脚间距约 0.42 格，帐篷下沿约 0.9 格。透视、遮挡和图案外沿都会影响读数，这些宽度只能帮助比较大小。</p>
   <p>选一件设施，点「截图量格」，标出已知铺地区域四角，再框游戏里的摆放底座。截图留在本机。量出的宽深会换算成小格，应用后可继续微调。想保留锚点时点「锁定」。</p>
-  <p>切换施工顺序可以淡化后续设施。下载精排图只画当前阶段及之前的设施，导出清单包含全案。“已有”只用于试算。先把自己有的设施改成已有，再看分步清单。图上动作不会修改游戏。精排图与原来的整格预留图分开保存，导出时以正在查看的方案为准。</p></div>
+  <p>切换施工顺序可以淡化后续设施。下载精排图只画当前阶段及之前的设施，导出清单包含全案。“已有”只用于试算。先把自己有的设施改成已有，再看分步清单。图上动作不会修改游戏。整格预留图仅列基础设施，新方案的细节见精排图。两种图分开保存，导出时以正在查看的方案为准。</p></div>
  </details>
 </div>
 
-</section><section id="at-tasks" class="wrap survey" style="padding:25px 0 55px"><h2>六期施工清单</h2><div class="at-paneltop"><p id="at-done"></p><button id="at-copy">保存带进度的副本</button></div><p class="at-source">下列时间按材料已备好估算。副本保留勾选进度，摆位图请另行导出。</p><details open style="padding:12px 20px"><summary>归家小院 · 四星起步</summary><p>从家园之门 S20–T21 开始，先保留两组棋盘铺地，再让两侧操作台靠近横路。</p><label style="display:block;padding:5px"><input type="checkbox" value="5"> 以家园之门左上格 S20 定位，留出完整的 2 × 2 门区。　5 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="8"> 在上方棋盘地板和门庭之间留一排横路。　8 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="12"> 把仓库、锅和帐篷摆到通路外，电话旁留空。　12 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="5"> 试走两侧横路和南向通道。　5 分钟</label><button data-stage="0">查看本区路线</button></details><details open style="padding:12px 20px"><summary>池畔菜园 · 种植阶段</summary><p>菜园主区靠近小院西侧。西北片的 33 格单独保留，不把取水和烹饪安排在需要跨越空隙的两端。</p><label style="display:block;padding:5px"><input type="checkbox" value="12"> 核对实际水源并留出取水位置。　12 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="22"> 在第 18 行靠近厨房试摆两块田。　22 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="12"> 分两排移植草和树苗，中间不过高树。　12 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="9"> 从厨房到田畔试走一趟。　9 分钟</label><button data-stage="1">查看本区路线</button></details><details open style="padding:12px 20px"><summary>驿站与秋林 · 生产阶段</summary><p>让常用工作台靠近第 19 行，保留第 27 列的纵向通道。驿站等现有设施的位置在现场确认。</p><label style="display:block;padding:5px"><input type="checkbox" value="10"> 核实驿站与工坊入口，清出第 19 行。　10 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="10"> 从仓库向东接第 27 列。　10 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="18"> 在东岸预留蜂箱和花带。　18 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="7"> 用普通木箱按用途归类，试走装卸路线。　7 分钟</label><button data-stage="2">查看本区路线</button></details><details open style="padding:12px 20px"><summary>南廊广场 · 接通南廊</summary><p>从小院往南走到第 25 行，再向东转到第 27 列。侧台只能从 X29 进出。</p><label style="display:block;padding:5px"><input type="checkbox" value="8"> 从小院沿第 25 行接第 27 列。　8 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="14"> 清空 W29–Y29，先确认侧台入口。　14 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="10"> 把兽栏和水景放在侧台通路外。　10 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="8"> 试走侧台和正南两条路线。　8 分钟</label><button data-stage="3">查看本区路线</button></details><details open style="padding:12px 20px"><summary>石岸遗迹 · 南岸扩建</summary><p>南台地有 93 格，南缘逐步变宽。在第 37 行留一条横路，东南 28 格独立核对。</p><label style="display:block;padding:5px"><input type="checkbox" value="5"> 沿第 27 列接入南台地。　5 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="12"> 清出第 37 行的石径。　12 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="12"> 石景与低花分置道路两侧。　12 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="6"> 另行核对东南片的入口。　6 分钟</label><button data-stage="4">查看本区路线</button></details><details open style="padding:12px 20px"><summary>温泉松林 · 入口核实后</summary><p>左下 I27–N39 为 6 × 13 的长方形独立地块。先核实怎么到达，再按实际景物调整。</p><label style="display:block;padding:5px"><input type="checkbox" value="12"> 核实西南独立地块入口。　12 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="15"> 围绕休憩区留出环线。　15 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="23"> 顺长边排低灯、矮花和松树。　23 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="10"> 从入口到南端往返验收。　10 分钟</label><button data-stage="5">查看本区路线</button></details></section></main><script>// 升级条目的键表示升到的等级。4 为起点，首条 5 代表从 4 升到 5。
+</section><section id="at-tasks" class="wrap survey" style="padding:25px 0 55px"><h2>六期施工清单</h2><div class="at-paneltop"><p id="at-done"></p><button id="at-copy">保存带进度的副本</button></div><p class="at-source">下列时间按材料已备好估算。副本保留勾选进度，摆位图请另行导出。</p><details open style="padding:12px 20px"><summary>归家小院 · 四星起步</summary><p>保留两组蓝白棋盘。靠上那条横路接四锅和仓库，靠下那条横路接卸货箱与制作台。门前不摆高树。</p><label style="display:block;padding:5px"><input type="checkbox" value="6"> 保留门区 D5–E6 和门后四宫格，画出两条横路。　6 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="13"> 先安置仓库、帐篷、主锅和电话，试走两侧。　13 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="6"> 在 G6 放普通木箱，制作零件另收于 G9。　6 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="15"> 按用量从两锅扩到四锅，再补三对灯和低花。　15 分钟</label><button data-stage="0">查看本区路线</button></details><details open style="padding:12px 20px"><summary>池畔菜园 · 西翼种植</summary><p>两排田共用第 17 行的采收道。西边用柳色和蓝花围合水面，把树冠留在外围，让田和灶台之间保持通透。</p><label style="display:block;padding:5px"><input type="checkbox" value="15"> 实测水源，先放 J18、K18 两块近田。　15 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="17"> 留出 H17–L17，补三块北田与农具箱。　17 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="26"> 分排移植浆果、草和树苗，沿西岸收边。　26 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="17"> 给田口补灯，西北小片确认可达后再做。　17 分钟</label><button data-stage="1">查看本区路线</button></details><details open style="padding:12px 20px"><summary>驿站与秋林 · 东翼生产</summary><p>把气象仪、加工机和木石箱靠在一起。北段蜂园另设卵石路，暖色花木排在外沿，给驿站与工坊留出正面。</p><label style="display:block;padding:5px"><input type="checkbox" value="12"> 核实驿站和工坊入口，铺通第 19 行。　12 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="16"> 先排加工机，将木石、零件、成品分箱。　16 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="20"> 做第 12 行花径，蜂箱逐个试放。　20 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="17"> 排秋色树群与座椅，最后处理东北小片。　17 分钟</label><button data-stage="2">查看本区路线</button></details><details open style="padding:12px 20px"><summary>南廊广场 · 南廊贯通</summary><p>第 25 行东转进入 AA 列。两侧隔三排设一对灯，低花在灯外，松树压住端景。侧台入口只留给通行。</p><label style="display:block;padding:5px"><input type="checkbox" value="10"> 从第 25 行向东转到 AA 列，先铺短段。　10 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="12"> 空出 W29–Y29，再按地形布置北侧。　12 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="10"> 先做转角一对灯，再接齐另外两对。　10 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="13"> 用长椅和低花围合侧台，往返试走。　13 分钟</label><button data-stage="3">查看本区路线</button></details><details open style="padding:12px 20px"><summary>石岸遗迹 · 石岸休憩</summary><p>石径尽头留一处听音庭。唱片机与长椅隔路相对，花丛退到两端。石景保留自然轮廓，不做封闭围墙。</p><label style="display:block;padding:5px"><input type="checkbox" value="9"> 核对南部地标并保留 Z35 临时收纳位。　9 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="12"> 沿第 37 行铺卵石，方台前不种高树。　12 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="16"> 放好唱片机与长椅，试走后再补矮花。　16 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="13"> 核对东南片的入口，能到达再布景。　13 分钟</label><button data-stage="4">查看本区路线</button></details><details open style="padding:12px 20px"><summary>温泉松林 · 入口确认后</summary><p>西南 6 × 13 的独立地块留给安静的松林。先核实入口和原景，再决定是否照图布置。此处不安排日常必需设施。</p><label style="display:block;padding:5px"><input type="checkbox" value="8"> 确认西南片能抵达，再核对实际泉景。　8 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="13"> 先绕出木环路，保留 K 列纵向步道。　13 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="18"> 在两侧放长椅，外围种树，补蓝花和灯。　18 分钟</label><label style="display:block;padding:5px"><input type="checkbox" value="6"> 从林间座走回环路，检查有无遮挡。　6 分钟</label><button data-stage="5">查看本区路线</button></details></section></main><script>// 升级条目的键表示升到的等级。4 为起点，首条 5 代表从 4 升到 5。
 window.BOM = {
   "home": {
     "5": {"materials": {"牛毛": 5, "蜘蛛腺": 3, "蜂刺": 5}, "prosperity": 10000, "chests": 6},
@@ -870,8 +909,8 @@ window.BayPlan=(()=>{
   ];
   const regions=[
     ['归家小院',15,15,8,9,'#f7e5b9','家园之门占图中 S20–T21。第一排 B1–F1 共五格有地，A1、G1、H1 在轮廓外。'],
-    ['池畔菜园',3,4,18,21,'#deebcc','西岸连片长畦就近接厨房。左上另有 33 格，通行方式待核。'],
-    ['驿站与秋林',23,3,12,22,'#fae8c9','建议在东岸安排制作和装卸。右上 29 格与主片分开，暂留景观。'],
+    ['池畔菜园',3,4,18,21,'#deebcc','两排五块田，沿第 17 行采收，从第 19 行回西厨。左上另有 33 格，通行方式待核。'],
+    ['驿站与秋林',23,3,12,22,'#fae8c9','第 19 行接仓库和工坊，第 12 行单留采蜜路。右上 29 格与主片分开，暂留景观。'],
     ['南廊广场',15,24,14,9,'#e6dfef','沿第 25 行东转，走第 27 列。X29 是通往左侧 8 × 6 平台的唯一边相接格。'],
     ['石岸遗迹',15,26,19,13,'#d1e4ec','正南 93 格与东南 28 格分别规划，后者入口待核。'],
     ['温泉松林',8,26,6,13,'#fae1db','西南独立长地 6 × 13。确认能抵达再安排休憩设施。']
@@ -890,7 +929,7 @@ window.BayPlan=(()=>{
   }));
   // Proposed walkways in source coordinates. No edges bridge missing terrain.
   const routes=[
-   [[8,19],[32,19]],[[8,22],[32,22]],[[18,17],[18,24]],[[21,17],[21,24]],
+   [[8,17],[12,17]],[[8,19],[32,19]],[[8,22],[32,22]],[[18,17],[18,24]],[[21,17],[21,24]],
    [[19,17],[19,18],[20,18],[20,17]],[[19,22],[19,25],[27,25],[27,37]],
    [[20,22],[20,25]],[[8,13],[8,22]],[[8,13],[14,13],[14,9],[19,9]],
    [[27,8],[27,22]],[[25,12],[32,12],[32,16],[31,16],[31,22]],
@@ -945,7 +984,7 @@ window.BayPlan=(()=>{
   add(2,'花带 ②','flower',32,4,2,1,'第二段收在林缘。',green);
   add(2,'秋树群','tree',28,1,4,2,'优先保留原树，只疏理挡路位置。',green);
   add(2,'周转箱','chest',31,9,1,1,'在东侧用普通木箱暂存成品，避免绕回仓库。');
-  add(3,'兽栏','pen',16,19,3,2,'入口朝上，接桥头广场。');
+  add(3,'兽栏','pen',16,19,3,2,'入口朝上，接侧台横路。');
   add(3,'桥头灯 ①','lamp',13,16,1,1,'左灯位在通道外。');
   add(3,'桥头灯 ②','lamp',16,16,1,1,'与左灯对称，勿堵桥口。');
   add(3,'广场石柱','column',12,19,1,1,'保留原有石柱。',mark);
@@ -1253,7 +1292,8 @@ const plans=[
  ['四星日用','先留好双柱横路和门前横路。左上做饭，右上卸货，帐篷与制作台分居南向步道两侧。'],
  ['丰收工坊','左上四锅靠近冰箱，晾架和鸟笼放左侧。右侧加工作台，下方集中存木石。'],
  ['花园庭院','双柱前留白，棋盘地板两侧配低花和立灯。左下留帐篷，右下做唱片与休息角。'],
- ['原有设施','按照片里的相对位置试摆，保留左侧木箱和右侧帐篷。被遮住的落点及画面外的设施待核对。']
+ ['原有设施','按照片里的相对位置试摆，保留左侧木箱和右侧帐篷。被遮住的落点及画面外的设施待核对。'],
+ ['双廊花庭','门后留蓝白四方，门前留东西横路。西厨两排锅共用一台冰箱，东边 G6 放普通木箱卸货。花灯成对布置，南向中缝一直留空。']
 ];
 const catalog={};
 const groups=['收纳','厨房','制作','休息','种植','庭院','地标'];
@@ -1303,6 +1343,23 @@ function create(key,x,y,id,stage=2,note='',rot=0){
  return {key,x,y,id,stage,note,rot,w:rot%2?c.h:c.w,h:rot%2?c.w:c.h,source:0};
 }
 function yard(n){
+ if(n===4){
+   const plan=yard(0).filter(m=>m.key!=='tree');
+   const place=(id,x,y)=>Object.assign(plan.find(m=>m.id===id),{x,y});
+   const give=(k,x,y,id,stage,note,rot=0)=>plan.push(create(k,x,y,id,stage,note,rot));
+   // Keep the threshold, the upper chequerboard and both cross-aisles clear.
+   place('K01',10,8);place('A03',2,21);place('A04',10,21);
+   give('pot',2,15,'K02',2,'第三口锅');give('pot',10,15,'K03',2,'第四口锅');
+   place('L02',56,42);
+   give('chest',49,43,'W03',1,'回家卸货');
+   // Low border on the five-cell grass strip. No tall trees on the centre line.
+   place('D21',10,3);place('D22',42,3);
+   give('lamp',16,3,'L03',3,'北岸西');give('lamp',37,3,'L04',3,'北岸东');
+
+   for(const m of plan)if(m.key==='flower')m.variant='bluebloom';
+   return plan
+ }
+
  const a=[];
  const add=(key,x,y,id,stage,note='',rot=0)=>a.push(create(key,x,y,id,stage,note,rot));
  const deco=(key,x,y,rot=0)=>add(key,x,y,'D'+String(a.length+1).padStart(2,'0'),3,'',rot);
@@ -1363,6 +1420,104 @@ function yard(n){
  if(rails.length===2){rails[0].w=rails[1].w=6;rails[1].x=10}
  return a;
 }
+// Master planting plan. Plot coordinates are world cells, not a new snapping rule.
+// Tree and flower variants are drawing palettes, not separate buildable items.
+function enrichGarden(z,a){
+ const r=regions[z];
+ let n=0;
+ function plant(style,addresses,note='',stage=3,rot=0){
+   const key=({willow:'tree',autumn:'tree',bluebloom:'flower'})[style]||style;
+   for(const addr of addresses.split(' ')){
+     const [,letters,row]=/^([A-Z]+)([0-9]+)$/.exec(addr);
+     const colNo=Array.from(letters).reduce((c,v)=>c*26+v.charCodeAt(0)-64,0);
+     const id='V'+z+'-'+String(++n).padStart(2,'0');
+     const m=create(key,(colNo-1-r.x)*8,(+row-1-r.y)*8,id,stage,note,rot);
+     m.x+=Math.floor((8-m.w)/2);
+     m.y+=Math.floor((8-m.h)/2);
+     if(key!==style)m.variant=style;
+     a.push(m);
+   }
+ }
+ if(z===1){
+   // West. Five growing beds share a harvesting aisle in the middle.
+   plant('bed','J16 K16 L16','北畦',2);
+   plant('compost','M16','田边堆肥',2);
+   plant('lamp','I18 N18','田口',1);
+   plant('fence','L14 M14','菜园北界');
+   plant('willow','E12 F13 E15','池畔树影');
+   plant('bluebloom','G12 I12 J12 K12 K14 K15','池缘花带');
+   plant('bench','F16','望池');
+   plant('lamp','G18 G21','西路口');
+   // Separated north and south rows leave the entire ninth row clear.
+   plant('shrub','O8 Q8 S8 O10 Q10 S10','北坡果丛',2);
+   plant('tree','M6 O6 R6 U7 U10','北坡林缘');
+   plant('bluebloom','N7 T8 T10','果园端景');
+   plant('lamp','M10 T9','果园口');
+   plant('willow','F20 F24 O24','采集带外缘');
+   plant('fence','I25 J25 L25 M25','岸边短栅');
+   // NW islet. Keep essential tasks on the main land mass.
+   plant('willow','D5 E6 I5','西北小景');
+   plant('bench','G7','观水座');
+   plant('bluebloom','F7 H7 I8 D8','西北花境');
+   plant('lamp','G5','西北小景');
+ }else if(z===2){
+   // East. Harvest honey from the same cross street as the flower beds.
+   plant('hive','Z11 AG13','花径采蜜',2);
+   plant('flower','X11 Y11 AD11 AF11 AG10 AH10 AH13','蜜园花带');
+   plant('autumn','AB6 X9 AH14 AH16','出行与蜜园林缘');
+   plant('lamp','Z9 Z13 AB13 AE13','出行与蜜园路口');
+   plant('bench','Y15','候车');
+   plant('flower','X15 Z15','候车花境');
+   // The workshop faces the warehouse. Keep 19 and 22 open for deliveries.
+   plant('mill','AC20','周转加工',1);
+   plant('weather','AB20','出行前查看',2);
+   plant('chest','AF20','制作零件',1);
+   plant('lamp','Z18 AH19 AB23 AF23','工坊外沿');
+   plant('autumn','Y23 Z24 AD25 AF25 AG24 AH23','秋林外缘');
+   plant('fence','AD24 AE24','秋林短栅');
+   plant('bench','AD23','林前歇脚');
+   plant('flower','AC23 AE23 AH21','林前花带');
+   // NE islet.
+   plant('autumn','AE4 AH4 AH5 AD7 AI7','东北秋林');
+   plant('bench','AF6','秋林望台');
+   plant('lamp','AG6','秋林望台');
+   plant('flower','AE6 AG8 AF8','东北花境');
+ }else if(z===3){
+   // Portico. Leave W29, X29 and Y29 open, including their approaches.
+   plant('lamp','Z30 AB30 Z33 AB33','南廊对灯',1);
+   plant('flower','Y27 AC27 Y30 AC30 Y33 AC33','廊边低花');
+   plant('tree','Y26 AC26 Y32 AC32','廊外松影');
+   plant('willow','P27 W27','侧台外缘');
+   plant('lamp','S30 U30','侧台路口');
+   plant('bench','Q30','望向兽栏');
+   plant('bluebloom','P30 R30 U32 W32','侧台花带');
+   plant('column','U31','与原柱成对');
+ }else if(z===4){
+   // South. Stone garden with a compact listening court along the spine.
+   plant('gramophone','W38','石岸听音',2);
+   plant('bench','V36 X36','听音席');
+   plant('lamp','U38 Y38','听音庭');
+   plant('bluebloom','V38 X38 U36 Y36','听音花带');
+   plant('tree','P34 Q34 P36 P39 U34 AE36 AE39 AD38','石岸松林');
+   plant('flower','Q36 Q38 AB36 AC36','石景边缘');
+   plant('fence','U39 V39 X39 Y39','听音庭南界');
+   plant('bench','AC38','望向石径');
+   plant('lamp','AA38 AD36','石径转角');
+   // SE islet. Orientation does not imply an entrance.
+   plant('tree','AE27 AH27 AH32','东南林缘');
+   plant('bluebloom','AE29 AE30 AG32','冰岸花丛');
+   plant('bench','AF32','冰岸座');
+   plant('lamp','AH31','冰岸灯');
+ }else if(z===5){
+   // Separate spa retreat. The original ring and the K-column walk stay empty.
+   plant('tree','I27 N27 I34 N34 I33 I36 N35 N38','泉边林缘');
+   plant('bluebloom','J33 L34 I37 M37 L39 M39','泉边花带');
+   plant('bench','J34 M34','林间座');
+   plant('lamp','J36 L37','松径灯');
+   plant('fence','J38','泉边短栅');
+ }
+}
+
 function seed(z,n=0){
  if(z===0)return yard(n);
  const r=regions[z],a=[];
@@ -1376,6 +1531,7 @@ function seed(z,n=0){
      q.x+=Math.floor(((many?1:m.w)*8-q.w)/2);q.y+=Math.floor((m.h*8-q.h)/2);a.push(q)
    }
  }
+ enrichGarden(z,a);
  return a
 }
 function intersects(a,b){return a.x<b.x+b.w-1e-6&&b.x<a.x+a.w-1e-6&&a.y<b.y+b.h-1e-6&&b.y<a.y+a.h-1e-6}
@@ -1453,7 +1609,7 @@ const floors={grass:'草地',check:'蓝白棋盘',road:'砖路',stone:'卵石',w
 function floor(z,x,y,paint){
  const r=regions[z],u=x+r.x,v=y+r.y,t=v*W+u;
  if(cells[v][u]!==z)return '';
- return paint[x+','+y]||(bridges.has(t)?'wood':z===0&&(x===3||x===4)&&[1,2,4,5].includes(y)?'check':paths.has(t)?'road':'grass')
+ return paint[x+','+y]||(bridges.has(t)?'wood':z===0&&(x===3||x===4)&&[1,2,4,5].includes(y)?'check':paths.has(t)?(z===3||z===5?'wood':z===4||z===1&&v===16||z===2&&v===11?'stone':'road'):'grass')
 }
 const at=(m,c,a='')=>rect(m.x*10,m.y*10,m.w*10,m.h*10,c,a);
 const fillColors=['#305f51','#ae7028','#437691','#99696a'];
@@ -1493,6 +1649,7 @@ function draw(z,list,paint={},opt={}){
   layer+='</g>';
   if(active)top+=rect(m.x*10-4,m.y*10-4,mw+8,mh+8,'none','stroke="#ae4b1c" stroke-width="2" rx="5"');
   if(!quiet&&opt.labels!==false&&m.key!=='carpet'&&(c.g<5||c.g===6||m.key==='column')&&m.w>=2.5){
+   if(z&&['flower','tree','lamp','fence','grass','shrub','sapling'].includes(m.key)&&!active)continue;
    const nm=({gate:'家园之门',store:'仓库',chest:'木箱',science:'科学',alchemy:'炼金',pot:'锅',rack:'晾架',mill:'加工机',sapling:'苗',grass:'草',shrub:'果丛',column:'柱'})[m.key]||c.name;
    const len=nm.length*15+12, cx=Math.max(len/2,Math.min(w-len/2,m.x*10+mw/2));
    for(const cy of [m.y*10+mh+14,m.y*10-14]){
@@ -1534,8 +1691,8 @@ const chips=(a,i)=>a.map((t,j)=>'<button data-i="'+j+'" aria-pressed="'+(j===i)+
 const counts=a=>Object.entries(a).map(([k,v])=>esc(k)+' × '+v).join('、');
 const sum=(o,k,n=1)=>{o[k]=(o[k]||0)+n};
 let level=3;
-let z=/^[1-6]$/.test(page.get('plan'))?Number(page.get('plan'))-1:0,p=0,group=0,zoom=1,brush='',id='',drag=null,doc,stack=[];
-const key=(i=z,j=p)=>'songdeng-studio-'+(i?'14-v1':'14-gate-v1')+'-'+i+'-'+(i?0:j);
+let z=/^[1-6]$/.test(page.get('plan'))?Number(page.get('plan'))-1:0,p=4,group=0,zoom=1,brush='',id='',drag=null,doc,stack=[];
+const key=(i=z,j=p)=>'songdeng-studio-'+(i?'garden-v2':'14-gate-v1')+'-'+i+'-'+(i?0:j);
 const cache=new Map();
 let focusCell=null;
 function read(i,j){
@@ -1564,6 +1721,16 @@ function read(i,j){
        fallback={list:a,paint:old.paint,rebased:true};
      }
    }else{
+     const recent=JSON.parse(localStorage.getItem('songdeng-studio-14-v1-'+i+'-0'));
+     if(recent?.paint&&Array.isArray(recent.list)&&recent.list.every(m=>valid(m,recent.list))&&Object.values(recent.paint).every(f=>Object.hasOwn(floors,f))){
+       const transferred=recent.list.map(m=>({...m}));
+       for(const m of fallback.list.filter(m=>m.id.startsWith('V'))){
+         if(!transferred.some(o=>o.id===m.id)&&valid(m,transferred)&&
+           !transferred.some(o=>hasFront(o)&&intersects(m,access(o)))&&
+           (!hasFront(m)||!invalid(i,{...m,...access(m)},transferred)))transferred.push(m)
+       }
+       return {list:transferred,paint:recent.paint,rebased:true}
+     }
      const old=JSON.parse(localStorage.getItem('songdeng-studio-v1-'+i+'-0'));
      if(old&&Array.isArray(old.list)){
        const {items,previousRegions}=window.BayPlan;
@@ -1578,7 +1745,7 @@ function read(i,j){
          migrated.push(n);
        }
        const keep=migrated.every(m=>valid(m,migrated));
-       if(keep)fallback.list=migrated;
+       if(keep){for(const extra of baseline.filter(m=>m.id.startsWith('V')))if(valid(extra,migrated))migrated.push(extra);fallback.list=migrated;}
        else{
          for(const m of migrated){
            const a=baseline.find(q=>q.id===m.id);if(!a)continue;
@@ -1606,12 +1773,12 @@ function save(){
 }
 function load(){
  doc=read(z,p);stack=[];level=3;brush='';zoom=1;drag=null;focusCell=null;
- $('save').textContent=doc.rebased?(z?'已按新边界迁入可兼容的设施，旧存档保留。外区旧铺地请重新核对。':'已为门区保留四格，兼容的摆位已迁入。请复核门旁摆件，旧存档保留。'):'各方案在此浏览器独立保存。';
+ $('save').textContent=doc.rebased?(z?'保留了兼容的旧摆位，新增景物请核对。可点「恢复预设」查看完整设计，再用撤销还原。':'已为门区保留四格，兼容的摆位已迁入。请复核门旁摆件，旧存档保留。'):'各方案在此浏览器独立保存。';
  id=doc.list.find(m=>m.id==='A05')?.id||doc.list[0]?.id||'';
  $('pan').scrollTop=$('pan').scrollLeft=0;
  $('zones').innerHTML=chips(regions.map(r=>r.name),z);
  $('plans').hidden=$('chest').hidden=$('lanesLabel').hidden=z!==0;
- $('plans').innerHTML=chips(plans.map(x=>x[0]),p);
+ $('plans').innerHTML=chips(plans.map(x=>x[0]),p);$('plans').prepend($('plans').lastElementChild);
  $('brief').textContent=z?regions[z].note:plans[p][1];
  shelf();render();feedback('选中后拖动，或用方向键微调。')
 }
@@ -1864,6 +2031,7 @@ bind('png',()=>{
 });
 window.BayWorkspace={
  plan:()=>plans[p][0],
+ useGarden(){p=4;z=0;load();window.dispatchEvent(new Event('bay-layout'))},
  docs:()=>regions.map((_,i)=>i===z?doc:read(i,p)),
  open(i,x,y){
    if(z!==i){z=i;load()}
@@ -2017,6 +2185,359 @@ window.BayAtlas=(()=>{
  return {art,poster,get,code,col,lines,rowCount,sizes,blocks,count,names,nSize,palette,span,deep,vw,vh,unit,px,py,rect}
 })();
 </script>
+<script>// Small original cartographic illustrations. Each fragment uses a 100 × 100 field.
+window.GroveArt = (() => {
+  const ink='#253f38',paper='#fff4ce',bark='#a76640',sun='#f4c76c',deep='#31584a';
+  const g=(s,t='')=>'<g'+(t?' transform="'+t+'"':'')+'>'+s+'</g>';
+  const move=(s,x,y,z=1,a=0)=>g(s,'translate('+x+' '+y+') rotate('+a+') scale('+z+')');
+  const p=(d,c='none',w=3,l=ink)=>'<path d="'+d+'" fill="'+c+'" stroke="'+l+'" stroke-width="'+w+'"/>';
+  const line=(d,l=ink,w=2)=>p(d,'none',w,l);
+  const shape=(d,c)=>p(d,c,0,'none');
+  const o=(x,y,rx,ry,c,l='none',w=2)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" stroke="'+l+'" stroke-width="'+w+'"/>';
+  const circ=(x,y,r,c,l='none',w=2)=>o(x,y,r,r,c,l,w);
+  const seq=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+  const shadow=(x=55,y=88,w=36,h=9)=>'<g fill-opacity=".22">'+o(x,y,w,h,'#354b3d')+o(x-2,y-1,.7*w,.65*h,'#354b3d')+'</g>';
+  const field=(s,w=34)=>'<g stroke-linejoin="round" stroke-linecap="round">'+(w?shadow(55,88,w,8):'')+s+'</g>';
+  const gem=(x,y,r,c)=>circ(x,y,r,c,ink,1.8)+circ(x-r*.3,y-r*.35,r*.28,paper);
+  const pineLayer=(d,c,bright)=>p(d,c,3.3)+shape(bright,'#85b578');
+  const trunk=p('M43 48L43 76L33 88L44 86L49 92L54 86L65 88L55 76L54 46Z',bark)+line('M47 68L46 81L44 83',sun,2.6);
+  const pine=field(trunk+
+    pineLayer('M49 28Q62 55 88 74L71 73L75 81L56 75L49 82L44 76L21 82L26 74L10 76Q33 54 49 28Z','#26614e','M41 48Q31 65 19 71L34 68L30 75L47 63L40 65L49 52Z')+
+    pineLayer('M50 16Q62 40 83 56L65 54L72 63L54 58L49 64L43 58L25 64L31 54L15 58Q36 39 50 16Z','#398165','M46 32L24 53L37 48L33 56L47 46L40 46L51 35Z')+
+    pineLayer('M49 3Q56 22 73 38L57 35L61 43L48 37L36 45L40 35L24 40Q39 23 49 3Z','#549969','M48 10L32 35L44 28L42 34L51 25Z')+
+    line('M48 11L41 24M37 26L31 34M34 44L27 51M27 63L20 70','#f9edb0',2.6)+
+    line('M60 28L65 33M56 45L61 51M65 46L72 51M54 65L56 70M65 65L69 70',deep,2.3),33);
+  const autumn=field(trunk+
+    p('M14 43Q4 32 22 24Q20 10 39 12Q52 -4 66 14Q85 10 85 33Q99 41 87 55Q94 72 70 73Q56 85 43 73Q23 82 17 67Q1 60 14 43Z','#b55031',3.7)+
+    shape('M16 47Q5 37 25 26Q24 14 41 16Q51 1 64 17Q82 12 82 34Q70 26 64 36Q61 57 43 54Q34 70 14 62Q8 52 16 47','#e78237')+
+    shape('M13 40Q14 30 26 27Q24 15 41 16Q52 2 64 17L53 23Q39 20 35 34Q21 34 22 47L15 46Z','#ffbc4b')+
+    line('M17 37Q17 32 27 29M29 24Q31 18 39 19M45 15Q50 9 55 12',paper,3)+
+    line('M63 19Q69 22 68 26M64 38Q71 28 81 35M19 49Q28 44 30 37M39 31Q42 24 52 27M66 63Q77 61 78 54M37 64L31 61','#8d4429',2.2)+
+    p('M44 80L43 66L28 48L43 58L50 41L51 63L70 48L54 69L54 80',bark,2.5)+line('M48 78L47 67',sun,2.8)+
+    line('M28 30L31 28M19 55L22 57M51 32L55 30M59 47L64 43M73 38L75 40M55 19L58 21M79 50L82 47','#ffd977',3.4),35);
+  const willow=field(p('M19 56Q5 22 38 13Q49 -2 65 14Q95 21 85 57L75 51L71 66L57 56L35 66Z','#377562')+
+    p('M34 91Q46 82 44 69L25 37L46 53L52 27L57 56L80 38L54 70Q53 82 67 90L51 86L46 93L43 87Z','#a57044')+
+    line('M41 86Q51 76 47 64L43 58M51 63L58 58',sun,2.4)+
+    [[37,18,14,81],[62,16,86,76],[45,13,27,72],[55,10,73,79],[47,8,40,58],[53,8,59,54]].map(([x,y,u,v],i)=>{
+      const s=u<x?-1:1, b=u+12*s;
+      return p('M'+x+' '+y+'Q'+b+' '+(y-6)+' '+u+' '+v+'L'+(u-6*s)+' '+(v-12)+'l'+(-3*s)+' 7Q'+(u-15*s)+' '+(y+21)+' '+(x-2*s)+' '+(y+10),['#569260','#367b5b','#79a957','#5a965d','#9ec354','#81ae58'][i],2.7)+
+        line('M'+(x+3*s)+' '+(y+3)+'Q'+(u+2*s)+' '+(y+6)+' '+u+' '+(v-17),i%2?'#a9cf68':'#ecf2a6',2.6)
+    }).join('')+shape('M42 8Q48 3 55 8L53 22L47 30L44 19Z','#a1c45c'),38);
+  const leaf=(x,y,a,z,c)=>move(p('M0 0Q-15 -13 1 -28Q15 -12 0 0Z',c,2.2)+line('M0 -3L0 -16','#d2de8b',1.5),x,y,z,a);
+  const flower=(x,y,k,c)=>move(p('M0 -8C6 -20 15 -12 9 -4C22 -5 20 9 9 7C13 18 -2 20 -3 9C-13 19 -21 5 -11 2C-21 -6 -9 -17 0 -8Z',c,2.5)+circ(0,0,5,'#f5b839','#8e5529',1.6)+circ(-1,-1,2,paper),x,y,k);
+  const foliage=()=>[[49,87,-65,1.6],[51,87,66,1.6],[40,82,-27,1.7],[58,83,31,1.9],[53,79,7,2.2],[35,75,-59,1.2],[66,73,60,1.25]].map(([x,y,a,z],i)=>leaf(x,y,a,z,i%2?'#387351':'#669753')).join('');
+  const bloom=field(foliage()+flower(24,48,.9,'#fff2d7')+flower(46,30,1,'#ed7890')+flower(71,44,.98,'#fff7dc')+flower(58,64,1.02,'#e37772')+flower(34,64,.8,'#ffcec1')+leaf(48,89,-63,1,'#669640')+leaf(53,89,61,1,'#78a94e'));
+  const hydrangea=(x,y,z)=>move(circ(0,0,22,'#4d77aa',ink,2.5)+[[0,-12],[-11,-5],[10,-4],[-7,9],[8,9],[0,0]].map(([u,v],i)=>flower(u,v,.49,['#ddeefa','#afdaea','#90bfec','#99bbeb','#7f9ace','#c9e6ee'][i])).join(''),x,y,z);
+  const bluebloom=field(foliage()+hydrangea(45,35,1.22)+hydrangea(72,53,.89)+hydrangea(26,57,.94)+leaf(48,89,-65,1.2,'#448859')+leaf(53,89,51,1,'#77a058'));
+  const lamp=field('<g fill-opacity=".3">'+circ(50,33,33,'#ffe675')+circ(50,33,25,'#fff1a3')+'</g>'+
+    p('M45 51H55V75L63 82V89H37V82L45 75Z','#315655')+line('M49 56V73M44 81H56',sun,2.7)+
+    p('M29 23H71L64 50L52 56H47L36 50Z','#ffbd4c',3.6)+p('M40 23H60L57 48H43Z','#fff3ae',2.3)+
+    shape('M50 28Q36 45 50 47Q63 43 50 28Z','#fffef1')+p('M24 24L43 11H57L76 24Z','#315955',3.5)+
+    line('M36 20L46 14L54 15M40 52H60',sun,2.7)+gem(50,8,5,sun)+line('M15 32L7 30M19 45L12 49M85 32L93 30M81 45L88 49','#e98e28',3.6),23);
+  const bench=field([18,73].map(x=>move(p('M1 23H9L10 83H0Z','#785336')+p('M-5 65H3L2 90H-6Z',bark),x,0)).join('')+
+    p('M8 20L90 17V46L9 49Z','#b46a3d')+line('M9 32L89 29M9 36L89 33M12 50H86',ink,2.5)+
+    line('M11 23L86 20M12 39L85 36','#fac57f',3.5)+
+    p('M14 50L83 47L93 66V74L7 77V69Z','#df9353')+line('M8 69L92 66M10 61L88 58',ink,2.6)+line('M17 54L81 51M12 65L86 62',paper,2.2)+
+    [17,81].map(x=>circ(x,27,2,ink)+circ(x,42,2,ink)).join(''),42);
+  const stone=(x,y,k,c='#839593')=>move(p('M-24 0L-18 -20L-6 -31L11 -28L23 -12L19 1L-4 6Z',c)+shape('M-22 -2L-16 -19L-6 -29L10 -26L1 -14L-5 -7Z','#c8d1bf')+shape('M-4 4L4 -10L20 -13L17 -1Z','#536f73')+line('M-17 -16L-6 -27L7 -25',paper,2.6)+line('M-5 -7L1 -14L5 -13M-7 -2L-15 0',deep,2),x,y,k);
+  const rock=field(stone(50,63,1.52)+stone(26,82,.87)+stone(69,81,1.02)+line('M40 87L34 77L44 82L46 70L49 84L55 79','#66814b',3.6),40);
+  const fence=field(p('M6 32L94 37V46L6 41ZM6 59L94 64V73L6 68Z','#ae7545')+[11,43,75].map((x,i)=>move(p('M0 81V24L8 13L16 24V81Z','#cc8e52')+line('M4 25L8 18M4 29V76',paper,2.6)+circ(9,35,2.4,ink)+circ(9,63,2.4,ink),x,2*i)).join(''),41);
+  const bush=field(p('M21 83Q3 81 10 61Q0 47 21 39Q23 22 37 27Q46 13 61 27Q78 21 79 41Q101 44 89 64Q99 83 68 83Q51 98 21 83Z','#3f8052',3.5)+
+    shape('M13 59Q6 47 26 42Q27 26 39 32Q47 18 60 30Q74 26 75 41L68 47Q56 39 51 49Q37 42 31 56Z','#87ae46')+
+    line('M15 54L23 48M29 41L33 37M44 30L48 28M66 36L70 40M35 69L40 66M60 54L68 50M56 81L62 77','#cbd875',3.8)+
+    [[25,56],[36,57],[30,66],[50,39],[58,34],[59,44],[70,65],[79,60],[78,70],[49,71]].map(([x,y],i)=>gem(x,y,5.2,i%2?'#d94746':'#f1714b')).join(''),40);
+  const grass=field([[-41,38],[-15,18],[6,9],[26,21],[43,40]].map(([a,y],i)=>move(line('M0 0Q-1 -31 0 '+(y-58),deep,3)+move(p('M0 0Q-14 -8 -1 -28Q14 -9 0 0Z',i%2?'#e8a654':'#f5d685',2.8)+line('M0 -6L-3 -10M0 -13L2 -16','#fff4ce',2),0,y-58),50,84,1,a)).join('')+
+    p('M40 89Q21 84 8 59Q22 59 35 71L29 46L46 71Q48 49 54 39L55 69L77 46L66 72L91 56Q81 85 54 90Z','#9fb947')+line('M28 73L42 83M48 78L51 86M60 83L72 72',paper,2.6));
+  const seedling=field(o(49,86,30,7,'#97603e',ink,2.7)+p('M45 88L47 65L30 51L46 57L45 25H53L54 64L69 54L55 73L54 88Z',bark,2.7)+leaf(48,37,-19,1.2,'#9bc447')+leaf(49,44,48,1.55,'#86b844')+leaf(42,59,-55,1.38,'#64a255')+leaf(55,71,61,1.35,'#589551'),31);
+  const beehive=field(p('M16 73H84V81H76V90H68V81H31V90H23V81H16Z',bark)+
+    p('M21 70L24 35H76L79 70Z',sun)+[28,42,56].map(y=>move(p('M0 0H53V14H0Z','#db9641',2.7)+line('M4 3H48','#ffe79e',3)+line('M8 5V9M46 5V9','#885737',2.5),24,y)).join('')+
+    p('M13 33L27 14H73L87 33Z','#8c5037',3.5)+line('M21 28L29 18H70',sun,2.8)+p('M41 70V63Q50 47 59 63V70Z',ink)+line('M38 72H62',paper,3),39);
+  const carrot=(x,y)=>move(p('M-8 -3L8 -3Q7 6 1 12Q-6 8 -8 -3Z','#f49939',2.4)+p('M0 -4Q-16 -6 -10 -12L-4 -10Q-3 -22 4 -11Q17 -16 8 -6Z','#84b441',2.4)+line('M-4 0L0 1','#ffe698',2),x,y);
+  const garden=field(p('M5 74L15 16H84L95 74V87H5Z','#9c6240',3.2)+p('M10 70L19 22H80L90 70Z','#784931',2.4)+line('M6 76H94M20 20H80M13 65L18 34','#efbc70',3.1)+
+    [29,48,66].map((y,i)=>line('M17 '+y+'H83','#573e32',4)+seq(3,j=>carrot(27+(23+i)*j-i,y))).join('')+
+    line('M13 82H20M27 82H57M70 82H83','#6b4127',2.3),42);
+  const lodgeWindow=(x,y,w=1)=>move(p('M-7 0V-15Q0 -24 7 -15V0Z','#ffe789',2.8)+line('M0 -17V0M-7 -8H7',ink,1.8)+line('M-9 1H9','#725139',2.6),x,y,w);
+  const pavilion=field(
+    p('M16 36H85V87H16Z','#dcac69',3)+shape('M18 37L83 38V59H65L50 44L37 59H18Z','#a0643b')+
+    p('M11 82H89V89H11Z','#a37e5b')+line('M16 85H83','#f0d38b',2)+
+    p('M9 49L29 11H71L92 49Z','#387572',3.5)+
+    line('M21 30H78M13 42H86M32 12L19 45M42 12L34 42M61 13L65 36M70 14L81 38','#245655',2.7)+
+    line('M13 43L30 14H68M25 26H45M19 37H30','#96d7bd',3)+
+    p('M24 14L27 8H73L76 14Z','#c99547',2.4)+
+    p('M8 46L92 46L97 52H3Z','#915c37',2.8)+
+    line('M9 48H91',sun,2.4)+
+    p('M33 88V46L50 27L67 46V88Z','#f2d297',3.2)+
+    p('M26 51L50 20L74 51L69 55L50 33L31 55Z','#225654',3)+
+    line('M29 49L50 23L70 48','#9ccfb6',2.4)+
+    p('M41 87V64Q50 52 59 64V87Z','#a15e38')+line('M45 64V82M51 62V85','#d39a55',1.8)+gem(55,73,2.3,sun)+gem(50,46,5,'#6da9a5')+
+    lodgeWindow(24,74,.83)+lodgeWindow(76,74,.83)+p('M37 85H63L68 93H32Z','#ae8562')+line('M38 88H62',paper,2.2),41);
+  const wheel=move(circ(0,0,22,'#6b5141',ink,3.2)+circ(0,0,17,'#679599',ink,2.5)+seq(8,j=>move(p('M-2 -18V-4H2V-18Z','#e2ac64',1.5)+p('M-6 -24H6V-19H-6Z','#b97e42',1.8),0,0,1,45*j))+gem(0,0,5,sun),72,69,.95,15);
+  const mill=field(
+    p('M11 38H84V87H11Z','#d9b883')+shape('M13 40H82V62L44 57L24 40L13 62Z','#ab7347')+
+    p('M12 79H85V88H12Z','#8a6045')+line('M15 82H82',sun,2.2)+
+    p('M25 14H69L94 50H3Z','#b84e32',3.4)+
+    line('M31 26H75M41 39H85M45 17L54 30M58 17L65 27M66 27L73 39M54 39L60 48','#7b3023',2.4)+
+    line('M27 17H68M43 29H75M52 42H83','#ff9f60',2.6)+
+    p('M58 27V11H69V27Z','#a59381')+p('M55 9H72V15H55Z','#dad5b4')+
+    p('M9 85V44L26 19L46 44V85Z','#efcf93',3)+
+    line('M12 77L42 53M42 77L11 53M10 51H44','#926137',3)+
+    p('M3 48L26 9L52 48L48 54L26 22L7 55Z','#b84e32',3)+line('M6 47L26 13L49 47','#fdb465',2.4)+
+    lodgeWindow(26,47,.85)+p('M16 86V62L27 54L37 62V86Z','#784834')+line('M20 63V83M26 59V83','#c68e55',2.2)+gem(33,73,2.4,sun)+
+    p('M12 85H41L45 93H8Z','#aa8158')+line('M13 88H40',paper,2)+wheel,42);
+  const gate=field(
+    p('M15 82L19 32Q20 11 50 11Q81 11 82 33L85 82Z','#ede3c3',3.4)+
+    p('M23 83L25 40Q27 22 50 21Q76 22 75 43L77 83Z','#307993',3.6)+
+    shape('M27 81Q30 57 29 43Q33 26 49 26Q63 27 66 39Q71 52 60 56Q69 44 55 39Q38 32 38 52Q41 68 57 64Q78 58 73 42L75 81Z','#70c8cf')+
+    shape('M69 73Q44 83 36 61Q29 40 49 34Q64 30 65 47Q54 31 45 46Q37 63 59 65L69 58Z','#c0f4f1')+
+    p('M50 36Q51 48 60 51Q51 55 50 69Q47 54 39 51Q48 47 50 36Z',paper,1,'#ffffea')+
+    [false,true].map(mirror=>g(
+      p('M8 29H30L26 73H12Z','#7d9e8e',3)+
+      p('M16 33H25L21 73H16Z','#e8dcaf',1.9)+
+      p('M7 23L28 20L32 32L9 35Z','#c8c7a7')+line('M11 26L27 24',paper,2)+
+      p('M10 72L26 69L32 85H7Z','#b8ba98')+
+      p('M15 24C8 19 19 12 15 6Q29 17 21 23Z',sun,2.6)+
+      line('M8 75C4 60 34 56 14 38','#366749',3)+leaf(18,54,-49,.61,'#689f5e')+leaf(16,62,50,.55,'#7fb35e')+flower(15,66,.47,'#93c4e4')+flower(21,44,.42,'#bddcf8'),
+      mirror?'translate(100 0) scale(-1 1)':'')).join('')+
+    p('M31 16L42 14L50 4L58 14L69 16L61 25L50 34L39 25Z','#dabc76')+gem(50,18,8,'#67b9c8')+
+    p('M8 81H92L97 90H3Z','#8a9284')+p('M31 84H69L76 95H24Z','#e4d4ac')+line('M30 91H69','#837258',2.6),42);
+  const pond=field(
+    shadow(54,77,41,13)+
+    p('M33 24Q63 13 85 40Q104 64 81 77Q65 93 32 83Q3 83 6 56Q5 33 33 24Z','#c8ab7d',3.6)+
+    p('M32 30Q67 21 82 43Q98 64 74 75Q51 84 23 75Q8 70 14 49Q17 32 32 30Z','#4d8f98',2.6)+
+    shape('M23 51Q45 23 75 45Q90 55 70 71Q38 82 20 64Z','#76c2bc')+
+    line('M21 46Q25 37 37 36M51 70Q66 71 75 65M17 62L28 60',paper,2.3)+
+    line('M39 45Q49 42 57 45M48 56L59 56M32 66L44 65','#b7e8dd',2.3)+
+    [[29,55,1],[68,50,1.08],[54,62,.7]].map(([x,y,s],i)=>move(p('M0 0L12 3C9 10 -11 9 -12 0C-11 -10 10 -9 12 -3Z','#8fbf57',2)+(i===2?'':flower(-2,-6,.45,i?'#f89c9d':'#fff0c9')),x,y,s)).join('')+
+    stone(21,32,.48)+stone(38,25,.52)+stone(52,26,.32)+stone(76,80,.43)+stone(63,84,.31)+leaf(82,77,4,.84,'#54935a')+leaf(81,78,40,.77,'#6fac55')+leaf(14,40,-21,.86,'#7daa5b'),0);
+  return {pine,autumn,willow,bloom,bluebloom,lamp,bench,rock,fence,bush,grass,seedling,beehive,garden,pavilion,mill,gate,pond};
+})();
+</script>
+<script>// Illustrated plan in the same projection as the survey. Coordinates are cell centres.
+window.GardenView=(()=>{
+'use strict';
+const {W,H,cells,regions,paths}=window.BayPlan;
+const {seed,catalog,intersects}=window.BayStudio;
+const {floor,floors}=window.BayDrawing;
+const {get,px,py,vw,vh,unit,code,blocks}=window.BayAtlas;
+const scope=regions.map(r=>({list:seed(r.i,4),paint:{}}));
+const ink='#183f39',light='#fff7db';
+const flat=scope.flatMap(({list},z)=>list.map(m=>({...m,z,cx:(regions[z].x+(m.x+m.w/2)/8)*30,cy:(regions[z].y+(m.y+m.h/2)/8)*30}))).sort((a,b)=>a.cy-b.cy);
+function layerAt(x,y,docs=scope){
+ const z=get(x,y),r=regions[z];
+ return z<0?'':floor(z,x-r.x,y-r.y,docs[z].paint)
+}
+const tours=[
+ {name:'全岛',h:'两条横路，一个开阔的门庭',t:'第 19 行串起菜园、厨房、仓库和工坊。第 22 行留给回家卸货和出门整备。蓝白地板只铺两组四宫格，高树沿外围排。',route:[],stops:[]},
+ {name:'收菜做饭',h:'五块田，共用一条采收道',t:'从门前左转去厨房，沿第 19 行走到 H 列。第 17 行把三块北田和两块南田隔开，田边留出取水和放农具的位置。',route:[[19,22],[18,22],[18,19],[16,19],[8,19],[8,17],[12,17]],stops:[[19,22,'门前'],[16,19,'西厨'],[8,17,'田口'],[12,17,'采收道']]},
+ {name:'卸货加工',h:'常用材料留在仓库这一侧',t:'G6 的普通木箱收临时战利品。沿仓库前的横路往东，把需要加工的材料放到 AC20 附近。路上的箱子按用途分开。',route:[[20,22],[22,22],[21,22],[21,19],[22,19],[27,19],[29,19],[32,19]],stops:[[22,22,'卸货'],[22,19,'仓库'],[29,19,'加工'],[32,19,'工坊']]},
+ {name:'南岸夜游',h:'沿三对灯走，尽头是听音庭',t:'从第 25 行东转，到 AA 列沿木廊南行。第 29 行往西可到侧台，主路继续向南，在第 37 行依次经过听音庭与遗迹方台。',route:[[20,22],[20,25],[27,25],[27,29],[24,29],[27,29],[27,37],[23,37],[19,37]],stops:[[20,22,'门前'],[27,25,'转角'],[24,29,'窄口'],[23,37,'听音庭'],[19,37,'方台']]}
+];
+const fix=n=>+n.toFixed(1);
+const grp=(s,t)=>'<g transform="'+t+'">'+s+'</g>';
+const line=(d,s,w,f='none',a='')=>'<path d="'+d+'" stroke="'+s+'" stroke-width="'+w+'" fill="'+f+'" stroke-linecap="round" stroke-linejoin="round" '+a+'/>';
+const rect=(x,y,w,h,f,r=0,a='')=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+f+'" '+a+'/>';
+const dot=(x,y,r,c,a='')=>'<circle cx="'+fix(x)+'" cy="'+fix(y)+'" r="'+fix(r)+'" fill="'+c+'" '+a+'/>';
+const text=(x,y,v,n,c=ink,w=600,extra='')=>'<text text-anchor="middle" x="'+x+'" y="'+y+'" font-size="'+n+'" fill="'+c+'" font-weight="'+w+'" '+extra+'>'+v+'</text>';
+const use=(k,x,y,w,h)=>'<use xlink:href="#'+k+'" x="'+fix(x-w/2)+'" y="'+fix(y-h/2)+'" width="'+fix(w)+'" height="'+fix(h)+'"/>';
+const herb=window.GroveArt;
+const defs=window.BaySymbols.replaceAll('bay-','isle-')+window.BayArt.replaceAll('fit-','pinefit-')+
+ '<defs>'+Object.entries(herb).map(([k,v])=>'<symbol id="grove-'+k+'" viewBox="0 0 100 100">'+v+'</symbol>').join('')+
+ '<linearGradient id="b-water" x1="18%" x2="76%" y1="0%" y2="100%"><stop stop-color="#dfede1"/><stop offset=".35" stop-color="#acd9d3"/><stop offset=".75" stop-color="#8bc7c2"/><stop offset="1" stop-color="#aad3c4"/></linearGradient>'+
+ '<radialGradient id="b-glow"><stop stop-color="#fff8b2" stop-opacity=".91"/><stop offset=".22" stop-color="#ffcd61" stop-opacity=".71"/><stop offset=".62" stop-color="#ffad40" stop-opacity=".31"/><stop offset="1" stop-color="#ff9e4a" stop-opacity="0"/></radialGradient>'+
+ '<radialGradient id="b-ice"><stop stop-color="#d8ffff" stop-opacity=".98"/><stop offset=".47" stop-color="#53f2ed" stop-opacity=".48"/><stop offset="1" stop-color="#8feaf2" stop-opacity="0"/></radialGradient>'+
+ '<linearGradient id="b-night" x1="10%" y1="0%" x2="80%" y2="100%"><stop stop-color="#152441" stop-opacity=".72"/><stop offset=".55" stop-color="#0c2148" stop-opacity=".53"/><stop offset="1" stop-color="#051435" stop-opacity=".76"/></linearGradient>'+
+ '<pattern id="b-wave" width="127" height="85" patternUnits="userSpaceOnUse">'+line('M7 14q6 4 12 0t12 0M86 54q6 4 12 0t12 0M32 71h9m-1 4h14M67 26h15','#fffff3',1.8,'none','opacity=".46"')+'</pattern>'+
+ '<pattern id="b-lawn" width="66" height="66" patternUnits="userSpaceOnUse">'+line('M10 5l2 3 1-5m40 42 1 3 2-4M25 39l3 3v-5','#507443',1.5,'none','opacity=".36"')+dot(43,19,1.8,'#fffad3')+dot(39,17,1,'#fffad3')+dot(6,52,1,'#739554')+'</pattern>'+
+ '<pattern id="b-check" width="15" height="15" patternUnits="userSpaceOnUse">'+rect(0,0,15,15,'#fdf8e4')+line('M7.5 0L15 7.5 7.5 15 0 7.5Z','#4d8493',.7,'#79afc1')+'</pattern>'+
+ '<pattern id="b-wood" width="30" height="30" patternUnits="userSpaceOnUse">'+rect(0,0,30,30,'#d89957')+line('M0 1H30M0 10H30M0 20H30M1 0V30','#8b5a36',1.6)+line('M3 3H27M3 12H27M3 22H27','#ffcf83',1)+'</pattern>'+
+ '<pattern id="b-stone" width="30" height="30" patternUnits="userSpaceOnUse">'+rect(0,0,30,30,'#d9d9c7')+line('M0 0H30V30M0 15H30M15 15V30M7 0V15','#9eaa97',1.2)+'</pattern>'+
+ '<pattern id="b-road" width="30" height="30" patternUnits="userSpaceOnUse">'+rect(0,0,30,30,'#f0d8a1')+line('M0 0H30V30M0 15H30M15 15V30M7 0V15','#d3b280',.95)+line('M2 2H27M2 17H27','#ffedbd',1.3)+'</pattern></defs>';
+function contour(){
+ const links=new Map();
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(get(x,y)>=0){
+   const link=(a,b,u,v)=>links.set(a+','+b,[u,v]);
+   if(get(x,y-1)<0)link(x,y,x+1,y);
+   if(get(x+1,y)<0)link(x+1,y,x+1,y+1);
+   if(get(x,y+1)<0)link(x+1,y+1,x,y+1);
+   if(get(x-1,y)<0)link(x,y+1,x,y);
+ }
+ let d='';
+ while(links.size){
+    const start=links.keys().next().value;let k=start;
+    const pts=[];
+    do{const p=links.get(k);if(!p)throw Error('Open shoreline');
+      links.delete(k);pts.push(p.map(x=>x*30));k=p.join(',')
+    }while(k!==start);
+    const n=pts.length;
+    const mid=(a,b)=>(a[0]+b[0])/2+' '+(a[1]+b[1])/2;
+    d+='M'+mid(pts[n-1],pts[0]);
+    pts.forEach(([a,b],i)=>{const [c,e]=pts[(i+1)%n], [u,v]=pts[(i+n-1)%n];
+      if(c!==u&&v!==e)d+='L'+(a+(u-a)*.22)+' '+(b+(v-b)*.22)+'Q'+a+' '+b+' '+(a+(c-a)*.22)+' '+(b+(e-b)*.22);
+      d+='L'+mid([a,b],[c,e])
+    });d+='Z'
+ }
+ return d
+}
+const shore=contour();
+const palette=['#c1d48c','#b1cf7c','#e3c573','#c2c886','#b5bf91','#95c594'];
+function grounds(){
+ let v='<defs><clipPath id="b-shore"><path d="'+shore+'"/></clipPath></defs>';
+ v+=line(shore,'#eaefd7',37,'none','opacity=".45"')+line(shore,'#7ebbb4',26)+line(shore,'#e6f4dc',19)+line(shore,'#76b3ad',13);
+ v+=grp(line(shore,'#345e4b',5,'#846e42'),'translate(1 7)')+grp(line(shore,'#bf9052',4,'#dfb161'),'translate(0 4)');
+ let bg='',pave='',park='';
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const z=get(x,y);if(z<0)continue;
+   const u=x*30,v=y*30;
+   bg+=rect(u-.5,v-.5,31,31,palette[z]);
+   const f=layerAt(x,y);
+   if(f!=='grass')pave+=rect(u,v,30.25,30.25,'url(#b-'+f+')');
+ }
+ const meadow=(x,y,w,h,c,o)=>'<ellipse cx="'+x*30+'" cy="'+y*30+'" rx="'+w*30+'" ry="'+h*30+'" fill="'+c+'" opacity="'+o+'"/>';
+ for(const point of [[6,6,7,4,'#77a876',.5],[8,14,5,6,'#7eb773',.6],[15,8,6,2.5,'#92b362',.5],[12,19,4,4.5,'#e0de91',.75],[20,18,4,7,'#f3dd91',.4],[28,10,5,5,'#eed085',.8],[32,20,7,6,'#e99f54',.5],[26,16,5,4,'#dec888',.6],[19,28,5,5,'#a0bd7b',.8],[32,29,3,5,'#a4c4aa',.9],[23,36,6,2.7,'#d4cfab',.65],[11,35,3,5,'#78ab84',.8]])park+=meadow(...point);
+ park+=rect(0,0,1140,1260,'url(#b-lawn)');
+ const apron=(x,y,w,h,c,ed)=>rect((x-1)*30+2,(y-1)*30+2,w*30-4,h*30-4,c,8,'stroke="'+ed+'" stroke-width="1.4" opacity=".74"');
+ park+=apron(10,16,3,1,'#926639','#86613a')+apron(10,18,2,1,'#926639','#86613a')+apron(16,17,2,2,'#efd5a4','#a47d50')+apron(22,17,2,2,'#ecd39c','#a47d50')+apron(22,23,2,2,'#e9d098','#a47d50')+apron(28,20,6,1,'#e9d098','#a47d50')+apron(22,36,3,3,'#d1d6c1','#688878')+apron(17,27,3,2,'#d9b57b','#925f39');
+ v+='<g clip-path="url(#b-shore)">'+bg+park+pave+'</g>'+line(shore,'#446747',2.6);
+ return v
+}
+
+function renderItem(m){
+ const {key:k,cx:x,cy:y}=m;
+ const v=m.variant||({tree:m.id==='C10'?'autumn':'pine',bed:'garden',shrub:'bush',flower:'bloom',hive:'beehive',sapling:'seedling',post:'pavilion',workshop:'mill',pond:'pond',gate:'gate'})[k]||k;
+ const id=herb[v]?'grove-'+v:(catalog[k].custom?'pinefit-':'isle-')+k;
+ const [w,h,dy]=({gate:[66,66,-3],store:[54,53,-4],post:[89,80,-10],workshop:[86,78,-9],shop:[60,59,-6],bus:[87,61,-4],pen:[84,58,-3],ice:[55,55,0],spring:[86,84,0],ruin:[55,58,-4],tree:[42,44,-9],lamp:[22,26,-4],flower:[20,20,0],pond:[58,58,-2],rocks:[56,55,-2],bench:[29,25,-1],shrub:[29,28,-2],hive:[27,30,-4],bed:[30,30,0],sapling:[24,26,-3],grass:[23,23,-1],fence:[31,24,-1],column:[18,20,-4],chest:[21,16,-1],mill:[29,30,-2]})[k]||[Math.max(23,m.w*3.9),Math.max(23,m.h*3.9),-2];
+ let s='';
+ if(k==='spring'){
+   const steam=line('M-20 -20C-33 -35 -9 -36 -20 -52M0 -23C-11 -39 17 -41 0 -59M20 -18C10 -34 32 -38 20 -51','#396f71',5.3)+line('M-20 -20C-33 -35 -9 -36 -20 -52M0 -23C-11 -39 17 -41 0 -59M20 -18C10 -34 32 -38 20 -51','#fffbe4',3.7);
+   return use('grove-pond',x,y+6,88,88)+grp(steam,'translate('+x+' '+y+')')
+ }
+ if(k==='rocks')return use('grove-rock',x+3,y-9,59,59)+use('grove-rock',x-18,y+11,28,28);
+ if(k==='ice')return grp('<ellipse rx="27" ry="17" cy="8" fill="#75aeb5" stroke="#3f666c" stroke-width="2"/>'+line('M-24 10L-16 -16 -8 -11 -3 -30 6 -26 11 -12 21 -17 24 10 6 19Z','#316579',2,'#98d7df')+line('M-24 9L-16 -16 -12 3 -7 -9 -4 -28 1 -2 6 -25 10 -7 20 -16 14 9 -3 14Z','white',1.4,'#d0f2f5')+line('M-11 5l6 7 21 -3M-19 9l9 3','#4b9eb2',1.5),'translate('+x+' '+y+')');
+ if(k==='ruin')return use('grove-rock',x+16,y+5,35,35)+use('isle-ruin',x-4,y-4,57,56)+use('grove-bluebloom',x-17,y+13,21,21);
+ if(m.id==='C10'||m.id==='F04'){
+   for(const dx of [-.55,0,.55])s+=use(id,x+w*dx,y+dy+(dx?0:-10),33,39);
+ }else{
+   const d=m.z?1:k==='pot'||k==='chest'?.75:k==='lamp'||k==='flower'?.8:1;
+   if(!herb[v])s+='<ellipse cx="'+fix(x+1)+'" cy="'+fix(y+h*d*.37)+'" rx="'+fix(w*.43*d)+'" ry="'+fix(h*.13*d)+'" fill="#344536" opacity=".24"/>';
+   s+=use(id,x,y+dy,w*d,h*d)
+ }
+ return s
+}
+// Scattered flecks, moss and surf are illustration textures, not construction entries.
+function littoral(){
+ const rand=rnd();let moss='',sea='',dust='';
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+   const side=get(x,y);if(side<0)continue;
+   const cx=x*30+15,cy=y*30+15;
+   if(layerAt(x,y)==='grass'){
+     const q=rand();
+     dust+=dot(cx+rand()*18-9,cy+rand()*18-9,rand()*9+6,q>.5?'#faf4a7':'#4e702c','opacity=".09"');
+     if(q>.7){
+       const dx=cx+rand()*16-8,dy=cy+rand()*16-8;
+       dust+=dot(dx-3,dy,1.7,'#fff8c2')+dot(dx,dy+2,1.35,'#fffce1')+dot(dx+2,dy-3,1.25,'#fff9c6');
+     }
+   }
+   for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){
+     if(get(x+u,y+v)>=0)continue;
+     if(get(x+u*2,y+v*2)<0&&rand()>.49){
+       const a=fix(cx+u*(27+rand()*10)),b=fix(cy+v*(29+rand()*8));
+       sea+=line('M'+(a-7)+' '+b+'q4 3 8 0t9 0','#f6ffe2',1.9,'none','opacity=".85"')+dot(a+8,b+5,1.3,'#edffe1');
+       if(rand()<.3)sea+='<ellipse cx="'+a+'" cy="'+(b-3)+'" rx="6" ry="3.1" fill="#63a897" stroke="#417865" stroke-width="1.1"/>'+dot(a-2,b-6,2.7,'#fff2cf')
+     }
+     if(layerAt(x,y)!=='grass')continue;
+     for(let i=-1;i<=1;i++){
+        const offset=9*i,a=cx+u*10+v*offset,b=cy+v*10+u*offset;
+        if(rand()>.18)moss+=dot(a,b,rand()*3+2,rand()>.4?'#4b7f47':'#ecec93','opacity=".42"');
+     }
+   }
+ }
+ return sea+'<g clip-path="url(#b-shore)">'+dust+moss+'</g>'
+}
+const outline=grounds()+littoral();
+const still=flat.map(renderItem).join('');
+function lightLayer(night){
+ let glow='',lamps='';
+ for(const m of flat){
+   const x=m.cx,y=m.cy-8;
+   if(m.key==='gate'||m.key==='spring'){
+     if(night)glow+=dot(x,y,70,'url(#b-ice)','opacity=".8"');
+   }else if(['workshop','post','store','tent','shop','bus','mill'].includes(m.key)){
+     if(night)glow+=dot(x,m.cy+6,26,'url(#b-glow)')+dot(x-5,m.cy,2.4,'#ffe49a')
+   }else if(m.key==='lamp'){
+     glow+=dot(x,y,night?46:16,'url(#b-glow)',night?'':'opacity=".6"');
+     lamps+=dot(x,y,night?3.4:2.2,'#fffac6');
+     if(night)lamps+=line('M'+fix(x-7)+' '+fix(y)+'h14m-7 -7v14','#ffebaf',1.6);
+   }
+ }
+ return (night?rect(-px,-py,vw,vh,'url(#b-night)'):'')+glow+lamps
+}
+function rnd(){let n=1025;return ()=>((n=Math.imul(1664525,n)+1013904223>>>0)/4294967296)}
+function background(night){
+ const random=rnd();
+ let s=rect(-px,-py,vw,vh,'url(#b-water)')+rect(-px,-py,vw,vh,'url(#b-wave)');
+ for(let j=0;j<410;j++){
+   const x=fix(random()*1190-25),y=fix(random()*1190+25),l=fix(3+random()*11);
+   s+=line('M'+x+' '+y+'h'+l,j%3?'#4a9d9e':'#fffdf1',1.7,'none','opacity="'+(j%3?'.18':'.56')+'"')
+ }
+ for(let [x,y,sz] of [[50,169,.7],[95,143,.52],[139,117,.82],[330,849,.54],[345,822,.41],[1091,1031,.84],[1051,1048,.64]]){
+   s+=grp(line('M-15 3Q-8-3 0 5Q6-6 14-3',night?light:'#355d5a',2.8),'translate('+x+' '+y+') scale('+sz+')')
+ }
+ return s
+}
+function finish(night,labels){
+ const fg=night?'#fff0cb':'#173f39',secondary=night?'#cbe6d3':'#2d645b';
+ const title=night?'松灯湾 · 灯火夜游':'松灯湾 · 双廊花庭';
+ let a=text(570,38,title,48,fg,800,'font-family="Noto Serif CJK SC,Songti SC,serif" letter-spacing="5"')+text(570,79,night?'南 廊 木 道    /    石 岸 听 音':'西 畔 菜 园    /    东 岸 秋 林',20,secondary,600,'letter-spacing="4"');
+ for(const t of [0,1]){
+   const dash=line('M227 23H334m-72 6h49',secondary,1.4)+line('M324 23l11-6 11 6-11 6Z',secondary,1,secondary);
+   a+=t?grp(dash,'translate(1140 0) scale(-1 1)'):dash
+ }
+ if(night){
+    for(let [x,y,sz] of [[105,117,5],[145,83,2],[54,726,4],[1074,189,3],[1089,345,5],[180,1048,3],[711,117,4],[837,67,2],[147,844,4],[61,1117,4],[1114,782,5],[254,1166,4],[1022,1032,2],[160,53,3],[1072,61,4]]){
+      a+=grp(line('M0 -8Q0 0 6 0Q0 0 0 8Q0 0 -6 0Q0 0 0 -8',light,1,light),'translate('+x+' '+y+') scale('+sz*.25+')')
+    }
+ }
+ const compass=dot(0,0,42,'none','stroke="'+fg+'" stroke-width="1.3"')+dot(0,0,34,'none','stroke="'+fg+'" opacity=".6" stroke-width="1.4" stroke-dasharray="1 5"')+line('M0 -56L10 -8 44 0 10 8 0 44 -10 8 -44 0 -10 -8Z',fg,1.5,light)+line('M0 -56L10 -8 0 0 0 44 -10 8 0 0 -44 0 -10 -8 0 0 44 0 10 8 0 0Z',ink,1,ink)+dot(0,0,4,'#c89753')+text(0,-67,'N',20,fg);
+ a+=grp(compass,'translate(1074 1157)');
+ if(labels){
+   const plaque=(x,y,name,to,sz=22)=>{
+     const w=name.length*sz+25;
+     return line('M'+x+' '+y+'L'+to.join(' '),fg,1.8)+dot(...to,4.6,fg,'stroke="#f5d48d" stroke-width="1.8"')+rect(x-w/2,y-22,w,43,ink,7,'stroke="#efd39b" stroke-width="1.8"')+text(x,y+7,name,sz,light,700)
+   };
+   a+=plaque(570,380,'归家小院',[570,442],25)+plaque(43,391,'池畔菜园',[122,402])+plaque(1102,472,'驿站与秋林',[1015,478])+plaque(969,750,'南廊广场',[867,775])+plaque(655,1208,'石岸听音庭',[675,1166])+plaque(139,947,'温泉松林',[239,934]);
+ }
+ a+=text(570,1260,'家园之门  S20–T21    ·    14 级地形    /    38 × 42    ·    827 格',22,fg,650)+text(570,1290,'地形参考十七里《家园地图》    /    景物和水色为设计示意，尺寸见网格施工图',16,secondary,500);
+ return a
+}
+function trail(i){
+ const t=tours[i];
+ if(!t.route.length)return '';
+ const d=t.route.map(([x,y],j)=>(j?'L':'M')+(x*unit-15)+' '+(y*unit-15)).join('');
+ let p=line(d,light,11)+line(d,'#b6411e',6.5);
+ t.stops.forEach(([u,v],j)=>{const x=u*unit-15,y=v*unit-15;p+=dot(x,y,17,'#99351b','stroke="'+light+'" stroke-width="3"')+text(x,y+7,j+1,21,light,700)});
+ return p
+}
+const backdrops=[];
+function art(night=false,labels=true,tour=0,grid=false){
+ const key=+night;
+ if(!backdrops[key])backdrops[key]=background(night)+outline+still+lightLayer(night);
+ const guides=grid?'<defs><pattern id="pl-grid" width="30" height="30" patternUnits="userSpaceOnUse">'+line('M0 30V0H30',night?light:ink,2,'none','opacity=".55"')+'</pattern></defs>'+rect(0,0,1140,1260,'url(#pl-grid)',0,'clip-path="url(#b-shore)"'):'';
+ return '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 '+vw+' '+vh+'" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif" role="img" aria-label="松灯湾双廊花庭'+(night?'灯火夜景':'日景总图')+'">'+defs+grp(backdrops[key]+guides+finish(night,labels)+trail(tour),'translate('+px+' '+py+')')+'</svg>'
+}
+function placementCSV(){
+ const {loc,stages,hasFront,dec}=window.BayStudio;
+ const lines=[['分区','编号','名称','说明','安排','全图坐标','区内坐标','起点向右小格','起点向下小格','宽（小格）','深（小格）','宽（大格）','深（大格）','建议操作面','共边地块','铺地（起点）']];
+ for(let z=0;z<6;z++)for(const m of [...scope[z].list].sort((a,b)=>a.stage-b.stage||a.y-b.y||a.x-b.x)){
+    const x=regions[z].x+Math.floor(m.x/8),y=regions[z].y+Math.floor(m.y/8);
+    const info=m.stage?stages[m.stage]:(z?'原地貌或设施待核':'沿用或待核');
+    lines.push([regions[z].name,m.id,catalog[m.key].name,m.note,info,loc(z,m,true),loc(z,m),m.x%8,m.y%8,m.w,m.h,dec(m.w/8),dec(m.h/8),hasFront(m)?['下','左','上','右'][m.rot]:'',window.BayAtlas.names[blocks[y][x]],floors[layerAt(x,y)]])
+ }
+ return '\ufeff'+lines.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
+}
+return {art,layerAt,scope,tours,flat,placementCSV}
+})();
+
+</script>
 <script>(()=>{
 'use strict';
 const $=id=>document.getElementById('at-'+id), A=window.BayAtlas;
@@ -2024,14 +2545,16 @@ const {W,H,regions,grey,paths}=window.BayPlan,{catalog,plans}=window.BayStudio;
 const {code,col,sizes,blocks,count,names,nSize,unit,px,py,vw,vh,get,rect}=A;
 const presets=[[18,19],[10,17],[28,16],[23,28],[18,34],[11,29]];
 const groups=[[18,19],[6,6],[31,5],[11,29],[32,29]];
-let x=18,y=19,mode='zone',zoom=1,box=null,measuring=false;
+let x=18,y=19,mode='garden',zoom=1,box=null,measuring=false;
+const G=window.GardenView;
+let tour=0,night=false;
 const sheet=$('map'),area=$('window');
 const valid=(a,b)=>a>=0&&a<W&&b>=0&&b<H;
 const region=()=>get(x,y);
 const head=(a,b)=>code(a,b)+'　·　第 '+(a+1)+' 列，第 '+(b+1)+' 行';
 const label=t=>window.BayDrawing.esc(t);
 const svg=content=>'<svg viewBox="0 0 '+vw+' '+vh+'" aria-hidden="true"><g transform="translate('+px+' '+py+')">'+content+'</g></svg>';
-const files={zone:'images/松灯湾_家园全景.png?v=2845a711',land:'assets/level14-terrain.png?v=6c2d6c25',route:'assets/level14-route.png?v=6267bd8a'};
+const files={day:'images/松灯湾_双廊花庭.png?v=fafe8eea',night:'images/松灯湾_灯火夜游.png?v=c110c644',zone:'images/松灯湾_家园全景.png?v=aa02e5d5',land:'assets/level14-terrain.png?v=6677130e',route:'assets/level14-route.png?v=a09491ce'};
 const headings={zone:'分区图 PNG',land:'地形图 PNG',route:'路线图 PNG'};
 const notes={
  land:'保留来图的数字行列。浅色为白地，灰色四格为家园之门，点纹区不在地形内。',
@@ -2052,18 +2575,31 @@ function level(){
  return out
 }
 function paint(){
- sheet.innerHTML=A.art(mode==='items'?'zone':mode,mode!=='items'&&$('labels').checked)+(mode==='items'?svg(level()):'')+'<svg viewBox="0 0 '+vw+' '+vh+'" aria-hidden="true" id="at-cursor"></svg>';
+ const illustrated=mode==='garden';
+ $('grtools').hidden=$('walk').hidden=!illustrated;
+ $('window').classList.toggle('garden-field',illustrated);
+ if(illustrated){
+   for(const el of $('clock').children)el.setAttribute('aria-pressed',String(+el.dataset.night===+night));
+   const t=G.tours[tour];
+   $('tours').innerHTML=G.tours.map((r,i)=>'<button data-tour="'+i+'" aria-pressed="'+(i===tour)+'">'+r.name+'</button>').join('');
+   $('walk').innerHTML='<b>'+t.h+'</b><p>'+t.t+'</p>'+(tour?'<div class="at-buttons">'+t.stops.map(([a,b,n],i)=>'<button data-stop="'+i+'">'+(i+1)+' '+n+' · '+code(a-1,b-1)+'</button>').join('')+'</div>':'');
+ }
+ sheet.innerHTML=(illustrated?G.art(night,$('labels').checked,tour,$('lines').checked):A.art(mode==='items'?'zone':mode,mode!=='items'&&$('labels').checked))+(mode==='items'?svg(level()):'')+'<svg viewBox="0 0 '+vw+' '+vh+'" aria-hidden="true" id="at-cursor"></svg>';
  sheet.style.setProperty('--at-scale',zoom);sheet.style.width=zoom*100+'%';$('reset').textContent=zoom*100+'%';
  $('minus').disabled=zoom===1;$('plus').disabled=zoom===4;
  for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===mode));
  $('labels').disabled=mode==='items'||mode==='land';
- $('legend').textContent=mode==='items'?'小院采用「'+window.BayWorkspace.plan()+'」。显示六区当前保存的设施位置，点格可回到精排图。':notes[mode];
-
+ $('legend').textContent=illustrated?'总图展示设计预设。点格查看设施和铺地，切换「我的摆位」看个人调整。图标为便于辨认适当放大。':mode==='items'?'小院采用「'+window.BayWorkspace.plan()+'」。显示六区当前保存的设施位置，点格可回到精排图。':notes[mode];
+ if($('download')){
+   $('download').href=illustrated?(night?files.night:files.day):files[mode]||files.zone;
+   $('download').textContent=illustrated?(night?'夜景图 PNG':'日景图 PNG'):headings[mode]||headings.zone;
+   $('download').hidden=mode==='items';
+ }
  details()
 }
 function details(){
  const z=region(),k=blocks[y][x],ground=mode==='land',span=box&&A.span(...box);
- const art=span?rect(span.left*unit+1,span.top*unit+1,span.w*unit-2,span.h*unit-2,'#e68a3b','fill-opacity=".16" stroke="#bd5420" stroke-width="4"'):
+ const art=mode==='garden'&&!span?rect(x*unit+1,y*unit+1,28,28,'none','stroke="#fff8ce" stroke-width="6" rx="4"')+rect(x*unit+1,y*unit+1,28,28,'none','stroke="#be501f" stroke-width="3" rx="4"'):span?rect(span.left*unit+1,span.top*unit+1,span.w*unit-2,span.h*unit-2,'#e68a3b','fill-opacity=".16" stroke="#bd5420" stroke-width="4"'):
  rect(x*unit,-35,30,33,'#df8b38','opacity=".25"')+rect(-44,y*unit,39,30,'#df8b38','opacity=".28"')+
  rect(x*unit+1,y*unit+1,28,28,'#f9b342','fill-opacity=".24" stroke="#a4490b" stroke-width="4" rx="3"');
  $('cursor').innerHTML='<g transform="translate('+px+' '+py+')">'+art+'</g>';
@@ -2082,14 +2618,18 @@ function details(){
    else{
      const r=regions[z];
      info=names[k]+' · '+sizes[k]+' 格　/　'+r.name+' '+code(x-r.x,y-r.y);
-     const hits=window.BayWorkspace.docs()[z].list.filter(m=>window.BayStudio.intersects(m,{x:(x-r.x)*8,y:(y-r.y)*8,w:8,h:8}));
+     const docs=mode==='garden'?G.scope:window.BayWorkspace.docs();
+     const hits=docs[z].list.filter(m=>window.BayStudio.intersects(m,{x:(x-r.x)*8,y:(y-r.y)*8,w:8,h:8}));
      if(x===23&&y===28)info+='<br><span class="caution">左侧平台仅有这一格接入南廊，请留空。</span>';
      else if(grey(x,y))info+='<br>家园之门 S20–T21 · 小院 D5–E6。';
      else if(k>0)info+='<br>与主片无共边连接。入口和通行方式待核。';
      else if(paths.has(y*W+x))info+='<br>建议留路，优先保障通行。';
      const delta=[x===18?'':(x<18?'左':'右')+Math.abs(x-18)+' 格',y===19?'':(y<19?'上':'下')+Math.abs(y-19)+' 格'].filter(Boolean);
      info+='<br>'+(delta.length?'距门左上角 S20　'+delta.join('，'):'门区左上角 · 全图量距原点');
-     if(mode==='items'&&hits.length)info+='<br>摆位　'+hits.map(m=>label(catalog[m.key].name)).join('、')
+     if(mode==='items'||mode==='garden'){
+       info+='<br>'+window.BayDrawing.floors[G.layerAt(x,y,docs)];
+       if(hits.length)info+='　'+hits.map(m=>label(catalog[m.key].name+(m.note&&m.note!==catalog[m.key].name?' · '+m.note:''))).join('、')
+     }
    }
  }
  $('info').innerHTML='<b>'+msg+'</b><p>'+info+'</p>'+(!box&&!measuring?'<small>第 '+(y+1)+' 行　'+A.lines(y)+' 列 · '+A.rowCount(y)+' 格</small>':'');
@@ -2116,6 +2656,36 @@ function preset(i,style=mode){
  if(typeof pickZone==='function')pickZone(i);
 }
 window.BayView={preset};
+$('clock').onclick=e=>{const b=e.target.closest('[data-night]');if(!b)return;night=!!+b.dataset.night;paint()};
+$('tours').onclick=e=>{
+ const b=e.target.closest('[data-tour]');if(!b)return;
+ tour=+b.dataset.tour;measuring=false;box=null;
+ if(tour){
+    night=tour===3;const t=G.tours[tour];x=t.stops[0][0]-1;y=t.stops[0][1]-1
+ }else{x=18;y=19}
+ paint();if(zoom>1)center()
+};
+$('walk').onclick=e=>{
+ const b=e.target.closest('[data-stop]');if(!b)return;const [a,c]=G.tours[tour].stops[+b.dataset.stop];
+ measuring=false;locate(a-1,c-1);
+};
+$('lines').onchange=paint;
+function ledger(){
+ const keys=['wood','road','stone','check'],total=[0,0,0,0,0,0,0];
+ const tbody=G.scope.map((doc,z)=>{
+   const pieces=doc.list,cols=[pieces.length,pieces.filter(m=>m.key==='lamp').length,pieces.filter(m=>m.key==='flower').length,0,0,0,0];
+   cellsInRegion(z,(x,y)=>{const i=keys.indexOf(G.layerAt(x,y));if(i>=0)cols[i+3]++});
+   cols.forEach((v,i)=>total[i]+=v);
+   return '<tr><td>'+regions[z].name+'</td><td>'+cols.join('</td><td>')+'</td></tr>'
+ }).join('');
+ $('bill').innerHTML='<table><thead><tr><th>分区</th><th>共计</th><th>灯</th><th>矮花</th><th>木板</th><th>砖路</th><th>卵石</th><th>棋盘</th></tr></thead><tbody>'+tbody+'<tr><th>全岛</th><th>'+total.join('</th><th>')+'</th></tr></tbody></table>';
+}
+function cellsInRegion(z,fn){for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(get(x,y)===z)fn(x,y)}
+ledger();
+$('places').onclick=()=>{
+ const csv=G.placementCSV();
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));el.download='松灯湾_双廊花庭摆位总表.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),30000);
+};
 $('modes').onclick=e=>{const btn=e.target.closest('button');if(!btn)return;mode=btn.dataset.mode;paint()};
 $('labels').onchange=paint;
 $('regions').onclick=e=>{
@@ -2137,6 +2707,7 @@ $('jump').onsubmit=e=>{
 };
 $('edit').onclick=()=>{
  if(region()<0)return;
+ if(mode==='garden'&&window.BayWorkspace.plan()!=='双廊花庭')window.BayWorkspace.useGarden();
  window.BayWorkspace.open(region(),x,y);
  if(typeof pickZone==='function')pickZone(region());
  document.getElementById('s-pan').scrollIntoView({block:'center'})

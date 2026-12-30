@@ -14,9 +14,9 @@ const pressed=(e,v)=>e.setAttribute('aria-pressed',v?'true':'false');
 const bind=(root,key,cb)=>$(root).addEventListener('click',e=>{const b=e.target.closest('[data-'+key+']');if(b)cb(b.dataset[key],b)});
 const clamp=(n,l,h)=>Math.min(h,Math.max(l,Math.round(+n||0)));
 const scroll=id=>$(id).scrollIntoView({block:'start'});
-const storageKey='songdengbay-plan-v1';
+const storageKey='songdengbay-plan-v2';
 let data={};
-try{data=JSON.parse(localStorage.getItem(storageKey))||{}}catch{}
+try{data=JSON.parse(localStorage.getItem(storageKey))||{...JSON.parse(localStorage.getItem('songdengbay-plan-v1')||'{}'),done:{},times:{}}}catch{}
 const state=Object.assign({done:{},times:{},minutes:30,home:4,homeTo:5,store:4,storeTo:7,gear:{烹饪锅:1,帐篷:1},stock:{},tails:3,rack:'木头',misc:'',batch:0},data);
 function persist(){try{localStorage.setItem(storageKey,JSON.stringify(state))}catch{$('saveHint').textContent='当前浏览器未允许本地存储，关闭页面前请先导出清单。工时仅估算单人摆放和施工。'}}
 const toggleMenu=visible=>{q('.burger').setAttribute('aria-expanded',String(visible));$('navigation').classList.toggle('open',visible)};
@@ -33,7 +33,7 @@ const zonePath=i=>'assets/'+zones[i].art;
 $('paintings').innerHTML=paints.map(([k,n,desc],i)=>'<button data-zoom="art'+i+'"><div><img src="'+artPath(i)+'" loading="lazy" alt="'+n+'"><span class="expand">'+icon('expand')+'</span></div><h3>'+n+'</h3><p>'+desc+'</p></button>').join('');
 function rotate(step){slide=(slide+step+4)%4;$('cover').src=artPath(slide);$('cover').alt=paints[slide][1]+' · 概念效果图';$('sceneLabel').textContent=paints[slide][1];$('slideNum').textContent=pad(slide+1)+' / 04';$('overview').classList.toggle('other',!!slide)}
 $('prev').onclick=()=>rotate(-1);$('next').onclick=()=>rotate(1);
-const large={paving:['assets/gate-course.png?v=c792a775','门庭铺地对缝图'],atlas:['images/松灯湾_家园全景.png?v=aa02e5d5','14 级全岛分区图'],yard:['images/松灯湾_四星施工图.png?v=32126fdd','四星摆位详图'],farm:['assets/level14-zone1.svg?v=aaa01145','池畔菜园试摆'],lighting:['assets/level14-route.png?v=9cf6bc5b','全岛通行路线'],schedule:['assets/schedule.svg','施工与备料']};
+const large={paving:['assets/gate-course.png?v=c792a775','门庭铺地对缝图'],atlas:['images/松灯湾_家园全景.png?v=aa02e5d5','14 级全岛分区图'],yard:['images/松灯湾_双廊小院.png?v=673e9f33','双廊花庭 · 小院摆位'],farm:['assets/level14-zone1.svg?v=31279612','池畔菜园试摆'],lighting:['assets/level14-route.png?v=a09491ce','全岛通行路线'],schedule:['assets/schedule.svg?v=a03ab933','施工与备料']};
 let magnification=1;
 function pictureZoom(v){magnification=Math.max(1,Math.min(4,v));$('picture').style.width=(100*magnification)+'%';$('picture').style.height=magnification===1?'100%':'auto';$('enlarge').disabled=magnification===4;$('shrink').disabled=magnification===1}
 function view(id){

@@ -23,7 +23,7 @@ const floors={grass:'草地',check:'蓝白棋盘',road:'砖路',stone:'卵石',w
 function floor(z,x,y,paint){
  const r=regions[z],u=x+r.x,v=y+r.y,t=v*W+u;
  if(cells[v][u]!==z)return '';
- return paint[x+','+y]||(bridges.has(t)?'wood':z===0&&(x===3||x===4)&&[1,2,4,5].includes(y)?'check':paths.has(t)?'road':'grass')
+ return paint[x+','+y]||(bridges.has(t)?'wood':z===0&&(x===3||x===4)&&[1,2,4,5].includes(y)?'check':paths.has(t)?(z===3||z===5?'wood':z===4||z===1&&v===16||z===2&&v===11?'stone':'road'):'grass')
 }
 const at=(m,c,a='')=>rect(m.x*10,m.y*10,m.w*10,m.h*10,c,a);
 const fillColors=['#305f51','#ae7028','#437691','#99696a'];
@@ -63,6 +63,7 @@ function draw(z,list,paint={},opt={}){
   layer+='</g>';
   if(active)top+=rect(m.x*10-4,m.y*10-4,mw+8,mh+8,'none','stroke="#ae4b1c" stroke-width="2" rx="5"');
   if(!quiet&&opt.labels!==false&&m.key!=='carpet'&&(c.g<5||c.g===6||m.key==='column')&&m.w>=2.5){
+   if(z&&['flower','tree','lamp','fence','grass','shrub','sapling'].includes(m.key)&&!active)continue;
    const nm=({gate:'家园之门',store:'仓库',chest:'木箱',science:'科学',alchemy:'炼金',pot:'锅',rack:'晾架',mill:'加工机',sapling:'苗',grass:'草',shrub:'果丛',column:'柱'})[m.key]||c.name;
    const len=nm.length*15+12, cx=Math.max(len/2,Math.min(w-len/2,m.x*10+mw/2));
    for(const cy of [m.y*10+mh+14,m.y*10-14]){

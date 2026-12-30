@@ -54,3 +54,35 @@
 #at-legend{font-size:.94rem}
 .at-layout{grid-template-columns:minmax(0,1fr) minmax(338px,32%)}
 @media(max-width:945px){.at-layout{grid-template-columns:1fr}#at-map{max-width:none}#at-window{max-height:82vh}}
+
+.garden-lede{max-width:58em;color:#49695c;font-size:1.06rem;line-height:1.85;margin:-7px 0 21px}
+.gr-tools{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;padding:12px 16px;border-bottom:1px solid #d6dfd5}
+.gr-tools label{font-size:14px}
+.gr-tools label input{accent-color:#145044}
+.gr-tools .at-buttons button,#at-walk .at-buttons button{min-height:32px;padding:6px 10px;font-size:14px}
+#at-tours button[aria-pressed=true]{background:#92502a;border-color:#92502a}
+#at-clock{gap:0}
+#at-clock button:first-child{border-radius:7px 0 0 7px}
+#at-clock button:last-child{border-radius:0 7px 7px 0}
+#at-clock [data-night="1"][aria-pressed=true]{background:#202e4b;border-color:#202e4b}
+#at-walk{padding:16px 19px 8px;border-top:1px solid #d7e1d5}
+#at-walk b{font-family:var(--serif);font-size:1.18rem}
+#at-walk p,.gr-ledger-tip{font-size:.95rem;color:#496155;margin:4px 0}
+#at-walk .at-buttons{margin-top:12px}
+#at-walk button{color:#834222;border-color:#deccab}
+#at-window.garden-field{background:#d9e6d9}
+#map .at-layout{align-items:start}
+#map .at-panel{padding:14px 16px}
+#map #at-info{min-height:132px}
+#map .at-bar{row-gap:8px}
+#map .at-frame #at-window{max-height:max(600px,87vh)}
+#map #at-map{max-width:calc(max(600px,87vh) * .92 * var(--at-scale,1))}
+#map #at-ledger{margin-bottom:10px}
+.gr-ledger-tip{padding:4px 16px 16px}
+#at-bill table{min-width:565px}
+#at-bill{overflow:auto}
+#at-bill tbody tr:last-child{background:#e9f0e4}
+#map .at-source{margin-bottom:12px}
+@media(max-width:1140px){#at-modes button{padding:6px 8px}.at-bar .at-buttons:last-child{margin-left:auto}}
+@media(max-width:945px){#map #at-map{max-width:none}.gr-tools{padding:10px}.garden-lede{font-size:.95rem;margin:0 0 14px}}
+@media(max-width:690px){#map .at-bar #at-modes{grid-template-columns:repeat(5,minmax(0,1fr))}#map #at-modes button{font-size:clamp(11px,3.22vw,14px);padding:6px 0}.gr-tools #at-tours{order:3;width:100%;display:grid;grid-template-columns:.75fr 1fr 1fr 1fr;gap:4px}.gr-tools #at-tours button{padding:6px 2px;font-size:13px}#map .at-facts{grid-template-columns:1fr 1.22fr 1fr 1fr}#at-walk{padding:12px 13px 8px}.at-buttons#at-tours button{margin:0}#at-ledger .at-data{max-height:400px}}
