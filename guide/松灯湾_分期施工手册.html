@@ -1523,10 +1523,12 @@ function seed(z,n=0){
  const r=regions[z],a=[];
  for(const m of items.filter(m=>m.z===z)){
    const k=map[m.key]||m.key;
+   // Build the two near beds before expanding into the northern row.
+   const phase=m.type==='mark'?0:k==='bed'?1:['grass','sapling','shrub'].includes(k)?2:m.type==='green'?3:2;
    const many=['grass','twig','berry','flower','fence'].includes(m.key);
    const count=many?m.w:1;
    for(let i=0;i<count;i++){
-     const q=create(k,(m.x-r.x)*8+i*8,(m.y-r.y)*8,m.id+(many?'-'+(i+1):''),m.type==='mark'?0:m.type==='green'?3:2,m.key==='chest'?m.name:m.name===catalog[k].name?'':m.name);
+     const q=create(k,(m.x-r.x)*8+i*8,(m.y-r.y)*8,m.id+(many?'-'+(i+1):''),phase,m.key==='chest'?m.name:m.name===catalog[k].name?'':m.name);
      q.w=Math.min(q.w,(many?1:m.w)*8);q.h=Math.min(q.h,m.h*8);
      q.x+=Math.floor(((many?1:m.w)*8-q.w)/2);q.y+=Math.floor((m.h*8-q.h)/2);a.push(q)
    }
